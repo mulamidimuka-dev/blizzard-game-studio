@@ -293,6 +293,35 @@ class NdsInspectorTests(unittest.TestCase):
                     "arm-none-eabi-objdump",
                 )
 
+
+    def test_symbol_map_cross_validation(self):
+        header = {"arm9_load": 0x02000000, "arm9_size": 0x30000}
+        overlays = [
+            {"overlay_id": 0, "ram_address": 0x02098000, "ram_size": 0x10000},
+            {"overlay_id": 10, "ram_address": 0x02100000, "ram_size": 0x10000},
+        ]
+        report = MODULE.validate_symbol_map(header, overlays)
+        self.assertTrue(report["all_symbols_match"])
+        self.assertEqual(report["matched_symbols"], report["total_symbols"])
+        self.assertEqual(report["total_symbols"], 21)
+
+    def test_symbol_map_reports_missing_or_wrong_overlay(self):
+        header = {"arm9_load": 0x02000000, "arm9_size": 0x30000}
+        only_overlay_zero = [
+            {"overlay_id": 0, "ram_address": 0x02098000, "ram_size": 0x10000},
+        ]
+        report = MODULE.validate_symbol_map(header, only_overlay_zero)
+        self.assertFalse(report["all_symbols_match"])
+        player = next(item for item in report["symbols"]
+                      if item["symbol"] == "Player_constructor")
+        self.assertEqual(player["actual_region"], "unmapped")
+
+        wrong_main_size = MODULE.validate_symbol_map(
+            {"arm9_load": 0x02000000, "arm9_size": 0x10000},
+            only_overlay_zero,
+        )
+        self.assertFalse(wrong_main_size["all_symbols_match"])
+
     def test_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
             rom = self.make_fixture(Path(directory) / "hash.nds")
