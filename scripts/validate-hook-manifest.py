@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the reference-only ARM9/overlay investigation target manifest."""
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -9,6 +10,20 @@ from pathlib import Path
 ADDRESS = re.compile(r"^0x[0-9a-fA-F]{8}$")
 REGIONS = {"main_arm9", "arm9_overlay_0", "arm9_overlay_10"}
 EXPECTED_REFERENCE = "5ebd4318e438234f1cd9ef2686783009a6d4834f"
+INSPECTOR_PATH = Path(__file__).with_name("inspect-nds-rom.py")
+INSPECTOR_SPEC = importlib.util.spec_from_file_location("inspect_nds_rom", INSPECTOR_PATH)
+INSPECTOR = importlib.util.module_from_spec(INSPECTOR_SPEC)
+assert INSPECTOR_SPEC and INSPECTOR_SPEC.loader
+INSPECTOR_SPEC.loader.exec_module(INSPECTOR)
+
+EXPECTED_SYMBOLS = {
+    name: (address, "main_arm9", None)
+    for name, address in INSPECTOR.MAIN_ARM9_SYMBOLS
+}
+EXPECTED_SYMBOLS.update({
+    name: (address, f"arm9_overlay_{overlay_id}", overlay_id)
+    for name, address, overlay_id in INSPECTOR.OVERLAY_SYMBOLS
+})
 
 
 def validate_manifest(data: dict) -> list[str]:
@@ -64,6 +79,23 @@ def validate_manifest(data: dict) -> list[str]:
             errors.append(f"{prefix}.verified_rom_sha256 must remain null")
         if item.get("hook_approved") is not False:
             errors.append(f"{prefix}.hook_approved must remain false")
+
+        if isinstance(name, str) and name in EXPECTED_SYMBOLS:
+            expected_address, expected_region, expected_overlay = EXPECTED_SYMBOLS[name]
+            if isinstance(address, str) and ADDRESS.match(address) and int(address, 16) != expected_address:
+                errors.append(f"{prefix}.address differs from the pinned inspector symbol table")
+            if region != expected_region:
+                errors.append(f"{prefix}.region differs from the pinned inspector symbol table")
+            if item.get("overlay_id") != expected_overlay:
+                errors.append(f"{prefix}.overlay_id differs from the pinned inspector symbol table")
+
+    if names != set(EXPECTED_SYMBOLS):
+        missing = sorted(set(EXPECTED_SYMBOLS) - names)
+        extra = sorted(names - set(EXPECTED_SYMBOLS))
+        if missing:
+            errors.append("manifest is missing pinned symbols: " + ", ".join(missing))
+        if extra:
+            errors.append("manifest has symbols absent from pinned inspector table: " + ", ".join(extra))
 
     return errors
 
