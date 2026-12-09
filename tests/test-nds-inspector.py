@@ -188,6 +188,55 @@ class NdsInspectorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.decompress_overlay_blob(rom, overlay, 1024)
 
+
+    def test_disassembly_command_generation_for_arm_and_thumb(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "arm9.bin"
+            binary.write_bytes(bytes(0x30000))
+            output_dir = root / "disassembly"
+            output_dir.mkdir()
+            calls = []
+
+            def fake_run(command, check, capture_output, text):
+                calls.append(command)
+                return SimpleNamespace(returncode=0, stdout="synthetic disassembly", stderr="")
+
+            info = {"arm9_load": 0x02000000, "arm9_size": 0x30000}
+            with patch.object(MODULE.shutil, "which", return_value="/usr/bin/arm-none-eabi-objdump"), \
+                 patch.object(MODULE.subprocess, "run", side_effect=fake_run):
+                outputs = MODULE.disassemble_arm9(
+                    binary, info, output_dir, "arm-none-eabi-objdump"
+                )
+
+            self.assertEqual(len(outputs), 22)
+            self.assertEqual(len(calls), 22)
+            self.assertTrue(any("-M" in call and "force-thumb" in call for call in calls))
+            self.assertTrue(any("--adjust-vma=0x2000000" in call for call in calls))
+            self.assertTrue(any("--start-address=0x2010bb0" in call for call in calls))
+            self.assertTrue((output_dir / "PacketBuffer_create.arm.txt").is_file())
+
+    def test_disassembly_requires_objdump(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "arm9.bin"
+            binary.write_bytes(bytes(0x100))
+            output_dir = root / "disassembly"
+            output_dir.mkdir()
+            with patch.object(MODULE.shutil, "which", return_value=None):
+                with self.assertRaises(ValueError):
+                    MODULE.disassemble_arm9(
+                        binary,
+                        {"arm9_load": 0x02000000, "arm9_size": 0x100},
+                        output_dir,
+                        "arm-none-eabi-objdump",
+                    )
+
     def test_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
             rom = self.make_fixture(Path(directory) / "hash.nds")
