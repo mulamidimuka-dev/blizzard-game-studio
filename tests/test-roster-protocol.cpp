@@ -134,6 +134,45 @@ void testAckWireAndMask()
           "stale generation ACK rejected");
 }
 
+
+void testSingleBitMutations()
+{
+    PlayerRoster roster{};
+    PlayerRoster decoded{};
+    initializeRoster(&roster, 0xAABBCCDDu, 2, 0);
+    assignClient(&roster, 0, 1);
+    assignClient(&roster, 3, 2);
+
+    std::array<std::uint8_t, RosterMessageSize> rosterBytes{};
+    std::size_t written = 0;
+    encodeRosterMessage(roster, rosterBytes.data(), rosterBytes.size(), &written);
+
+    bool rosterMutationsRejected = true;
+    for (std::size_t i = 0; i < rosterBytes.size(); ++i) {
+        for (std::uint8_t bit = 0; bit < 8; ++bit) {
+            auto mutated = rosterBytes;
+            mutated[i] ^= static_cast<std::uint8_t>(1u << bit);
+            if (decodeRosterMessage(mutated.data(), mutated.size(), 2, &decoded))
+                rosterMutationsRejected = false;
+        }
+    }
+    check(rosterMutationsRejected, "all single-bit roster packet mutations rejected");
+
+    std::array<std::uint8_t, RosterAckMessageSize> ackBytes{};
+    encodeRosterAck(roster, 0, ackBytes.data(), ackBytes.size(), &written);
+    bool ackMutationsRejected = true;
+    for (std::size_t i = 0; i < ackBytes.size(); ++i) {
+        for (std::uint8_t bit = 0; bit < 8; ++bit) {
+            auto mutated = ackBytes;
+            mutated[i] ^= static_cast<std::uint8_t>(1u << bit);
+            std::uint8_t senderAid = InvalidAid;
+            if (decodeRosterAck(mutated.data(), mutated.size(), roster, 0, &senderAid))
+                ackMutationsRejected = false;
+        }
+    }
+    check(ackMutationsRejected, "all single-bit ACK packet mutations rejected");
+}
+
 } // namespace
 
 int main()
@@ -141,6 +180,7 @@ int main()
     testRosterWireRoundTrip();
     testWireCorruption();
     testAckWireAndMask();
+    testSingleBitMutations();
     std::printf("\nRoster protocol tests: %d passed, %d failed.\n", passes, failures);
     return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
