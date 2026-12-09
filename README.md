@@ -19,7 +19,26 @@ This repository tracks the NSMB Co-op upstream project as a pinned Git submodule
 - Build environment: not configured in this workspace.
 - ROM compilation: not performed.
 - Four-phone NSMB session: not tested.
-- Tested output: none.
+- Playable ROM/patch output: none.
+- Standalone four-player prototype: implemented under `prototype/four-player/`.
+- Automated host validation: **265 assertions passed, 0 failed** in GitHub Actions run `48314406526`.
+- Prototype modules are not yet integrated into the upstream DS game engine.
+
+### Four-player engineering status
+
+The repository contains a host-tested prototype for:
+- AID-to-player-slot roster mapping and versioned roster/ACK messages
+- Four-console lobby state-machine simulation
+- Four-slot player object registry and lifecycle states
+- Four-stream input routing
+- Four-slot actor target masks and per-phone camera binding
+- Versioned four-player campaign save sidecar and legacy two-player migration helper
+- A unified per-console runtime facade
+- Local NDS image/ARM9/overlay metadata inspection and build preflight tools
+
+See the [BUILD 033 runtime gap audit](docs/BUILD_033_FULL_PROTOTYPE_CI_RUNTIME_GAP_AUDIT.md) and [BUILD 035 ARM9 overlay mapping](docs/BUILD_035_ARM9_OVERLAY_MAPPING.md).
+
+**Important:** the 265 passing assertions validate standalone host-side prototype code only. They do not prove a four-player DS ROM, emulator session, or four-phone campaign. The original co-op mod and game engine still contain two-player storage and behavior. Exact-ROM disassembly, private local Nitro headers, a compatible build environment, engine integration, ROM compilation and four-device testing remain outstanding.
 
 ### Get the source
 Clone this repository with its submodule:
