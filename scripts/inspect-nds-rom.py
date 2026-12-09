@@ -315,6 +315,7 @@ def main() -> int:
         raise ValueError("--overlay-output requires --extract-overlay-id.")
 
     extracted = None
+    extracted_overlay = None
     if args.extract_overlay_id is not None:
         overlay = next((item for item in overlays
                         if item["overlay_id"] == args.extract_overlay_id), None)
@@ -322,7 +323,7 @@ def main() -> int:
             raise ValueError(f"ARM9 overlay ID {args.extract_overlay_id} was not found.")
         overlay_path = require_outside_repo(Path(args.overlay_output), repo_root)
         overlay_path.parent.mkdir(parents=True, exist_ok=True)
-        extract_overlay(rom, overlay, overlay_path)
+        extracted_overlay = extract_overlay(rom, overlay, overlay_path)
         print(f"Raw ARM9 overlay {args.extract_overlay_id} extracted locally: "
               f"{overlay_path} ({overlay['file_size']} bytes). No decompression performed.")
 
@@ -340,8 +341,10 @@ def main() -> int:
 
     if args.json:
         json_path = require_outside_repo(Path(args.json), repo_root)
-        if json_path == rom or (extracted is not None and json_path == extracted):
-            raise ValueError("JSON output path must not overwrite the ROM or extracted ARM9 binary.")
+        if (json_path == rom or
+                (extracted is not None and json_path == extracted) or
+                (extracted_overlay is not None and json_path == extracted_overlay)):
+            raise ValueError("JSON output path must not overwrite the ROM or extracted code binaries.")
         json_path.parent.mkdir(parents=True, exist_ok=True)
         json_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
