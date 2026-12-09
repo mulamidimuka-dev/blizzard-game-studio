@@ -204,6 +204,19 @@ def extract_arm9(rom: Path, info: dict[str, int], output: Path) -> Path:
     return output
 
 
+def extract_overlay(rom: Path, overlay: dict[str, int], output: Path) -> Path:
+    with rom.open("rb") as source, output.open("xb") as target:
+        source.seek(overlay["file_offset"])
+        remaining = overlay["file_size"]
+        while remaining:
+            block = source.read(min(1024 * 1024, remaining))
+            if not block:
+                raise ValueError("Unexpected end of ROM while extracting overlay.")
+            target.write(block)
+            remaining -= len(block)
+    return output
+
+
 def disassemble_arm9(binary: Path, info: dict[str, int], output_dir: Path, objdump: str) -> list[str]:
     tool = shutil.which(objdump)
     if tool is None:
@@ -247,6 +260,8 @@ def main() -> int:
                         help="Require the upstream-documented USA image size and hashes.")
     parser.add_argument("--extract-arm9", help="Absolute output path outside the Git worktree.")
     parser.add_argument("--disassemble-dir", help="Absolute output directory outside the Git worktree.")
+    parser.add_argument("--extract-overlay-id", type=int, help="Extract this ARM9 overlay as raw bytes.")
+    parser.add_argument("--overlay-output", help="Absolute raw overlay output path outside the Git worktree.")
     parser.add_argument("--objdump", default="arm-none-eabi-objdump")
     parser.add_argument("--json", help="Optional absolute metadata JSON path outside the Git worktree.")
     args = parser.parse_args()
@@ -289,13 +304,28 @@ def main() -> int:
     if args.verify_reference and not reference_match:
         raise ValueError("ROM does not match the upstream-documented clean USA image.")
 
-    if args.extract_arm9 or args.disassemble_dir:
+    if args.extract_arm9 or args.disassemble_dir or args.extract_overlay_id is not None:
         if not args.verify_reference or not reference_match:
-            raise ValueError("ARM9 extraction/disassembly requires --verify-reference to pass.")
-        if not args.extract_arm9:
-            raise ValueError("--disassemble-dir requires --extract-arm9.")
+            raise ValueError("ARM9/overlay extraction and disassembly require --verify-reference to pass.")
+    if args.disassemble_dir and not args.extract_arm9:
+        raise ValueError("--disassemble-dir requires --extract-arm9.")
+    if args.extract_overlay_id is not None and not args.overlay_output:
+        raise ValueError("--extract-overlay-id requires --overlay-output.")
+    if args.overlay_output and args.extract_overlay_id is None:
+        raise ValueError("--overlay-output requires --extract-overlay-id.")
 
     extracted = None
+    if args.extract_overlay_id is not None:
+        overlay = next((item for item in overlays
+                        if item["overlay_id"] == args.extract_overlay_id), None)
+        if overlay is None:
+            raise ValueError(f"ARM9 overlay ID {args.extract_overlay_id} was not found.")
+        overlay_path = require_outside_repo(Path(args.overlay_output), repo_root)
+        overlay_path.parent.mkdir(parents=True, exist_ok=True)
+        extract_overlay(rom, overlay, overlay_path)
+        print(f"Raw ARM9 overlay {args.extract_overlay_id} extracted locally: "
+              f"{overlay_path} ({overlay['file_size']} bytes). No decompression performed.")
+
     if args.extract_arm9:
         destination = require_outside_repo(Path(args.extract_arm9), repo_root)
         destination.parent.mkdir(parents=True, exist_ok=True)
