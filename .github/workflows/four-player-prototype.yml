@@ -24,5 +24,15 @@ jobs:
             -o /tmp/test-player-roster
           /tmp/test-player-roster
 
+      - name: Compile and test the versioned roster wire protocol
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic \\
+            -Iprototype/four-player \\
+            prototype/four-player/PlayerRoster.cpp \\
+            prototype/four-player/RosterProtocol.cpp \\
+            tests/test-roster-protocol.cpp \\
+            -o /tmp/test-roster-protocol
+          /tmp/test-roster-protocol
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
