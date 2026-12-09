@@ -1,6 +1,6 @@
 # BUILD 018 — Player Roster Mapping Core & Host Unit Tests
 
-**Status:** standalone AID-to-slot roster utility implemented. Host-side compilation and tests completed: 32 passed, 0 failed. It is not yet linked into the upstream game module.
+**Status:** standalone AID-to-slot roster utility implemented. Host-side compilation and GitHub Actions validation completed: 32 passed, 0 failed. CI run `48309883664`, job `roster-and-preflight`. It is not yet linked into the upstream game module.
 
 ## Files
 - `prototype/four-player/PlayerRoster.hpp`
