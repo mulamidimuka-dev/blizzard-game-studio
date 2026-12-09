@@ -17,7 +17,7 @@
 The current validator accepts only a pending template. It rejects guessed instruction modes, fabricated bytes, claimed code caves, populated analysis fields and any `hook_approved=true` flag.
 
 ## CI
-The template and validator are tested in the next CI update. No patch instructions or executable hook bytes are included.
+The template and validator passed eight tests in GitHub Actions run `48318589408`. No patch instructions or executable hook bytes are included.
 
 ## Next
 **BUILD 044 — Hook Review Validator CI & Manifest Synchronization.** Verify the 21 review entries exactly match the reference-only manifest and keep every candidate blocked until a checksum-verified local ROM supplies original bytes.
