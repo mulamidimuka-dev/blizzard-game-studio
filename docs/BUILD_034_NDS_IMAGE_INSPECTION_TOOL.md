@@ -8,6 +8,7 @@
 
 ## Utility behavior
 - Computes file size, CRC32, MD5, SHA-1 and SHA-256 locally.
+- Cross-validates all pinned main ARM9 and overlay symbol regions against the parsed ROM header and overlay table.
 - Parses the NDS header's ARM9/ARM7 ROM offsets, entry points, load addresses and sizes.
 - Parses the ARM9 overlay table and FAT file entries, and maps known Player constructor/destructor symbol addresses to candidate overlay IDs.
 - Rejects truncated headers, out-of-range sections and overlapping ARM9/ARM7 regions.
@@ -33,6 +34,14 @@ Verify, extract and generate disassembly candidates:
 python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-reference --extract-arm9 /absolute/output/arm9.bin --disassemble-dir /absolute/output/disassembly
 ```
 
+
+
+Cross-check the pinned symbol regions after exact base-image verification:
+```bash
+python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-reference --validate-symbol-map
+```
+
+The report marks each main ARM9 and overlay symbol as matched or mismatched. It is a region check only, not a check of original instruction bytes.
 
 Inspect the raw signature bytes and size metadata of a verified overlay without extracting it:
 ```bash
