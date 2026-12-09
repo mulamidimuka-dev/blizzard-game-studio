@@ -1,6 +1,6 @@
 # BUILD 034 — Exact NDS Image Inspection & ARM9 Extraction Tool
 
-**Status:** local inspection utility added; all five synthetic-header tests passed in GitHub Actions run `48313994139`. It has not been run against a real ROM in this workspace.
+**Status:** local inspection utility added; all eight synthetic-header, overlay-table and path-safety tests passed in GitHub Actions run `48314406526`. It has not been run against a real ROM in this workspace.
 
 ## Added files
 - `scripts/inspect-nds-rom.py`
@@ -9,6 +9,7 @@
 ## Utility behavior
 - Computes file size, CRC32, MD5, SHA-1 and SHA-256 locally.
 - Parses the NDS header's ARM9/ARM7 ROM offsets, entry points, load addresses and sizes.
+- Parses the ARM9 overlay table and FAT file entries, and maps known Player constructor/destructor symbol addresses to candidate overlay IDs.
 - Rejects truncated headers, out-of-range sections and overlapping ARM9/ARM7 regions.
 - Optionally verifies the upstream-documented clean USA base image.
 - Only after checksum verification, optionally extracts the ARM9 binary to an absolute output path outside the BGS Git worktree.
