@@ -1,0 +1,34 @@
+# BUILD 037 — Bounded Nitro LZ77 Decoder & Overlay Compression Gate
+
+**Status:** a standalone decoder for the documented 0x10 Nitro LZ77 stream format has been added to the local inspector and covered by synthetic tests. No extracted game overlay has been decompressed.
+
+## Decoder behavior
+`decompress_nitro_lz77()`:
+- accepts only the 0x10 stream marker;
+- reads the 24-bit little-endian decompressed size;
+- enforces a caller-supplied maximum output size;
+- optionally checks an expected output size;
+- handles literal bytes and 12-bit-distance back-references;
+- rejects truncated headers, flag groups, literals and back-references;
+- rejects references before the beginning of output;
+- caps a final back-reference to the remaining declared output size.
+
+## Critical safety boundary
+The decoder is a reusable format helper, not an overlay auto-detection system. The inspector does not automatically call it when an overlay is extracted. A real overlay must first be positively identified as a 0x10 Nitro LZ77 stream. Other formats, overlay footers and platform-specific compression flags remain unsupported.
+
+## Test coverage
+- Literal-only stream.
+- Repeated data via back-reference.
+- Unsupported marker.
+- Truncated header, literal and back-reference.
+- Back-reference before output start.
+- Maximum output size and expected-size mismatch.
+
+## Current evidence
+- The pinned reference symbol table places Player code in ARM9 overlay 10 and actor/StageEntity lifecycle functions in overlay 0.
+- The local inspector can parse overlay metadata, map symbol addresses, inspect raw head/tail bytes and extract raw FAT file bytes after ROM checksum verification.
+- `devkitPro/ndstool` raw extraction behavior was inspected at commit `76e8b681bb225d945a48852821e03114e6c7ce1c`; it copies overlay files and does not provide evidence that this target overlay uses 0x10 compression.
+- No real ROM or overlay bytes have been inspected.
+
+## Next
+**BUILD 038 — Exact Overlay Format Identification.** Use the local inspector against the verified base image, examine overlays 0 and 10, compare file size/RAM size and signatures, and only run the decoder when the actual stream header and decompressed size validate. If the overlays are uncompressed or use another format, keep the 0x10 decoder unused.
