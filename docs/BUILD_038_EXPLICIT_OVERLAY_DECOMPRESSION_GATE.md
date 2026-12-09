@@ -24,7 +24,7 @@ python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-re
 - No assumption that overlay 0 or 10 is compressed.
 
 ## 3. Verification
-GitHub Actions run `48316614226` passed all prototype suites. The NDS inspector suite now has 12 passing tests, including a synthetic overlay whose decompressed size must exactly match the overlay RAM size.
+GitHub Actions run `48316873133` passed all prototype suites. The NDS inspector suite now has 14 passing tests, including a synthetic overlay whose decompressed size must exactly match the overlay RAM size.
 
 Full CI total: **269 assertions passed, 0 failed**.
 
