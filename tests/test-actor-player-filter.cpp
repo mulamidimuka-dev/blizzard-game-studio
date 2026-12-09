@@ -61,8 +61,10 @@ void testActorFilter()
           "excluded target slot is blocked");
     check(actorCanInteractWithPlayer(filter, roster, 0),
           "connected allowed player remains targetable");
-    check(!actorCanInteractWithPlayer(filter, roster, 3) == false,
-          "host slot remains targetable");
+    check(actorCanInteractWithPlayer(filter, roster, 2),
+          "second connected player remains targetable");
+    check(!actorCanInteractWithPlayer(filter, roster, 3),
+          "empty player slot is not targetable");
 
     check(disconnectClient(&roster, 0), "client disconnects");
     check(!actorCanInteractWithPlayer(filter, roster, 0),
