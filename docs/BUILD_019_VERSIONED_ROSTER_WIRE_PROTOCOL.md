@@ -1,6 +1,6 @@
 # BUILD 019 — Versioned Roster Wire Protocol & ACK Tests
 
-**Status:** versioned roster/ACK serializer implemented in the standalone prototype. GitHub Actions compiled and tested it successfully: 22 passed, 0 failed. CI run `48309883664`.
+**Status:** versioned roster/ACK serializer implemented in the standalone prototype. GitHub Actions compiled and tested it successfully: 26 passed, 0 failed. CI run `48309883664`.
 
 ## Added files
 - `prototype/four-player/RosterProtocol.hpp`
@@ -37,7 +37,8 @@ These serializers remain isolated under `prototype/four-player/`. They are not y
 - Roster packet round-trip and field preservation.
 - Unexpected host, truncated length, insufficient output capacity and null pointers.
 - Bad magic, unsupported version, wrong message type and corrupted payload.
-- ACK encoding/decoding, unknown sender rejection, stale generation rejection and complete four-AID acknowledgement mask.
+- ACK encoding/decoding, transport-sender identity binding, unknown sender rejection, stale generation rejection and complete four-AID acknowledgement mask.
+- All single-bit mutations across both packet types are rejected.
 
 ## Verification
 Compile and run with:
