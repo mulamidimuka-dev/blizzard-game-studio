@@ -13,12 +13,12 @@
 It rejects invalid table bounds, invalid entry sizing, missing FAT file IDs and overlay files outside the ROM image.
 
 ## 2. Player symbol mapping
-The inspector checks these pinned symbol addresses against ARM9 overlay RAM ranges:
-- `Player` constructor: `0x021090DC`;
-- `Player` destructor: `0x02109064`;
-- deleting destructor: `0x02108FE4`.
+The inspector checks these pinned symbol addresses against ARM9 overlay RAM ranges. The exact pinned `symbols9.c` groups the symbols into these overlay sections:
+- `arm9_ov0`: `Actor::spawnActor` (`0x020A0B64`) and `StageEntity::destroy` (`0x02099884`).
+- `arm9_ov10`: `Player` constructor (`0x021090DC`), destructor (`0x02109064`) and deleting destructor (`0x02108FE4`).
+- Main `arm9`: `Game::spawnPlayer/getPlayer/setPlayer` and the packet sequencer functions.
 
-When the exact ROM is supplied locally, the report will identify the overlay ID whose RAM range contains each address. This is metadata mapping only; it does not extract or decompress overlay binaries yet.
+When the exact ROM is supplied locally, the report will identify the overlay ID whose RAM range contains each address and compare it with the pinned symbol-section expectation. This is metadata mapping only; it does not extract or decompress overlay binaries yet.
 
 ## 3. Full CI results
 GitHub Actions run `48314852986` (`Four-player prototype checks`) passed:
