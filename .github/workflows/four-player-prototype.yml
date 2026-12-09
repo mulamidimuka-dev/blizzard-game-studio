@@ -111,5 +111,8 @@ jobs:
             -o /tmp/test-four-player-runtime
           /tmp/test-four-player-runtime
 
+      - name: Test local NDS image inspector
+        run: python3 tests/test-nds-inspector.py
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
