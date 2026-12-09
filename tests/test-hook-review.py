@@ -22,6 +22,20 @@ class HookReviewTests(unittest.TestCase):
         self.assertEqual(len(self.data["sites"]), 21)
         self.assertTrue(all(not site["hook_approved"] for site in self.data["sites"]))
 
+
+    def test_review_matches_investigation_manifest(self):
+        self.assertEqual(MODULE.validate_review(self.data), [])
+
+    def test_review_address_must_match_manifest(self):
+        self.data["sites"][0]["address"] = "0x02000000"
+        self.assertTrue(any("differs from the hook investigation manifest" in e
+                            for e in MODULE.validate_review(self.data)))
+
+    def test_missing_review_site_rejected(self):
+        self.data["sites"].pop()
+        self.assertTrue(any("missing manifest sites" in e
+                            for e in MODULE.validate_review(self.data)))
+
     def test_approval_flag_rejected_without_exact_evidence(self):
         self.data["sites"][0]["hook_approved"] = True
         self.assertTrue(any("hook_approved" in e
