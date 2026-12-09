@@ -55,6 +55,42 @@ class NdsInspectorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.inspect_header(rom)
 
+
+    def test_arm9_overlay_table_and_player_symbol_mapping(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rom = self.make_fixture(Path(directory) / "overlay.nds", size=0x20000)
+            data = bytearray(rom.read_bytes())
+            struct.pack_into("<II", data, 0x48, 0x8800, 8)
+            struct.pack_into("<II", data, 0x50, 0x9000, 32)
+            struct.pack_into("<II", data, 0x8800, 0xA000, 0x100)
+            struct.pack_into(
+                "<IIIIIIII", data, 0x9000,
+                10, 0x02100000, 0x10000, 0, 0, 0, 0, 0
+            )
+            rom.write_bytes(data)
+            header = MODULE.inspect_header(rom)
+            overlays = MODULE.inspect_arm9_overlays(rom, header)
+            self.assertEqual(len(overlays), 1)
+            self.assertEqual(overlays[0]["overlay_id"], 10)
+            self.assertEqual(MODULE.find_overlay_for_address(overlays, 0x021090DC), 10)
+            self.assertEqual(MODULE.find_overlay_for_address(overlays, 0x02020590), None)
+
+    def test_rejects_overlay_missing_fat_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rom = self.make_fixture(Path(directory) / "bad-overlay.nds", size=0x20000)
+            data = bytearray(rom.read_bytes())
+            struct.pack_into("<II", data, 0x48, 0x8800, 8)
+            struct.pack_into("<II", data, 0x50, 0x9000, 32)
+            struct.pack_into("<II", data, 0x8800, 0xA000, 0x100)
+            struct.pack_into(
+                "<IIIIIIII", data, 0x9000,
+                10, 0x02100000, 0x10000, 0, 0, 0, 1, 0
+            )
+            rom.write_bytes(data)
+            header = MODULE.inspect_header(rom)
+            with self.assertRaises(ValueError):
+                MODULE.inspect_arm9_overlays(rom, header)
+
     def test_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
             rom = self.make_fixture(Path(directory) / "hash.nds")
