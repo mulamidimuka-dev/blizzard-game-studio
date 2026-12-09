@@ -28,6 +28,7 @@ The BGS inspector follows the overlay table's explicit `file_id` field to locate
 ## 3. Tool behavior
 After the base ROM passes the upstream size and checksum identity gate, the inspector can:
 - parse ARM9 overlay metadata;
+- inspect the first and last 16 raw bytes plus file/RAM/BSS sizes for a selected overlay, without classifying or decompressing it;
 - map the actor and player lifecycle symbol addresses to candidate overlay IDs;
 - extract one selected overlay's raw FAT file outside the repository;
 - refuse to overwrite an existing output file;
