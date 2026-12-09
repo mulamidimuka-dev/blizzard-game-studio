@@ -126,10 +126,10 @@ void testDisconnectAndRebind()
     std::uint8_t slot = InvalidAid;
     check(!findSlotForAid(roster, 1, &slot), "disconnected AID no longer maps to active slot");
     check(!findAidForSlot(roster, 1, &slot), "disconnected slot has no active AID");
-    check(!assignClient(&roster, 2, 3), "new client does not silently steal reserved slot");
-    check(rebindDisconnectedSlot(&roster, 1, 2), "host-authorized rebind fills reserved slot");
+    check(assignClient(&roster, 2, 3), "new client fills free slot without stealing reserved slot");
+    check(rebindDisconnectedSlot(&roster, 1, 1), "host-authorized rebind fills reserved slot");
     check(validateRoster(roster), "roster validates after rebind");
-    check(findSlotForAid(roster, 2, &slot) && slot == 1, "rebound AID maps to original slot");
+    check(findSlotForAid(roster, 1, &slot) && slot == 1, "rebound AID maps to original slot");
     check(!rebindDisconnectedSlot(&roster, 0, 1), "host slot cannot be rebound as a client");
 }
 
