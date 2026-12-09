@@ -45,7 +45,7 @@ Overlay 0 can be extracted separately for `Actor::spawnActor` and `StageEntity::
 Raw extraction does not establish whether the overlay is compressed. No decompressor is enabled. The next step must inspect the actual extracted file's metadata and match it to a documented Nintendo DS overlay compression convention before attempting decompression or disassembly.
 
 ## 5. CI verification
-GitHub Actions run `48315282871` (`Four-player prototype checks`) passed all suites, including nine NDS inspector tests. Workspace run `48315282922` also passed.
+GitHub Actions run `48315282871` (`Four-player prototype checks`) passed all suites, including nine NDS inspector tests. Workspace run `48315724635` also passed.
 
 Current total: **266 assertions passed, 0 failed**.
 
