@@ -13,7 +13,8 @@
 - Rejects truncated headers, out-of-range sections and overlapping ARM9/ARM7 regions.
 - Optionally verifies the upstream-documented clean USA base image.
 - Only after checksum verification, optionally extracts the ARM9 binary to an absolute output path outside the BGS Git worktree.
-- Optionally emits both ARM-mode and Thumb-candidate disassembly windows for selected pinned symbol addresses when `arm-none-eabi-objdump` is available.
+- Optionally emits both ARM-mode and Thumb-candidate disassembly windows for selected pinned main-ARM9 symbol addresses when `arm-none-eabi-objdump` is available.
+- Optionally extracts an ARM9 overlay by ID as raw bytes after checksum verification. It deliberately does not decompress overlay data.
 - Does not modify, patch, upload or commit the ROM.
 
 ## Local usage
@@ -31,6 +32,14 @@ Verify, extract and generate disassembly candidates:
 ```bash
 python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-reference --extract-arm9 /absolute/output/arm9.bin --disassemble-dir /absolute/output/disassembly
 ```
+
+
+Extract a verified ARM9 overlay as raw bytes (replace the overlay ID and output path after the inspector identifies the target overlay):
+```bash
+python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-reference --extract-overlay-id 10 --overlay-output /absolute/output/overlay_0010.raw
+```
+
+The overlay file may be compressed. Raw extraction is not disassembly readiness; no decompression is attempted by this script.
 
 ARM/Thumb outputs are candidates for manual inspection. The script does not infer instruction mode or certify hook bytes. Symbols belonging to overlays are skipped because this tool extracts only the main ARM9 binary.
 
