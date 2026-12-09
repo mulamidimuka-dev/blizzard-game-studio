@@ -84,5 +84,15 @@ jobs:
             -o /tmp/test-camera-view-binding
           /tmp/test-camera-view-binding
 
+      - name: Compile and test four-player campaign saves
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            -Iprototype/four-player \
+            prototype/four-player/PlayerRoster.cpp \
+            prototype/four-player/CampaignSave.cpp \
+            tests/test-campaign-save.cpp \
+            -o /tmp/test-campaign-save
+          /tmp/test-campaign-save
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
