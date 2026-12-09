@@ -106,6 +106,29 @@ class NdsInspectorTests(unittest.TestCase):
                 external.resolve()
             )
 
+
+    def test_extracts_overlay_as_raw_bytes_without_decompression(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rom = self.make_fixture(root / "overlay.nds", size=0x20000)
+            data = bytearray(rom.read_bytes())
+            struct.pack_into("<II", data, 0x48, 0x8800, 8)
+            struct.pack_into("<II", data, 0x50, 0x9000, 32)
+            struct.pack_into("<II", data, 0x8800, 0xA000, 0x100)
+            struct.pack_into(
+                "<IIIIIIII", data, 0x9000,
+                10, 0x02100000, 0x10000, 0, 0, 0, 0, 0
+            )
+            data[0xA000:0xA004] = b"\x10\x03\x00\x00"
+            rom.write_bytes(data)
+            header = MODULE.inspect_header(rom)
+            overlay = MODULE.inspect_arm9_overlays(rom, header)[0]
+            output = root / "overlay_0010.raw"
+            MODULE.extract_overlay(rom, overlay, output)
+            self.assertEqual(output.read_bytes(), bytes(data[0xA000:0xA100]))
+            with self.assertRaises(FileExistsError):
+                MODULE.extract_overlay(rom, overlay, output)
+
     def test_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
             rom = self.make_fixture(Path(directory) / "hash.nds")
