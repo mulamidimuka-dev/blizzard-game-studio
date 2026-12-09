@@ -23,11 +23,10 @@ void check(bool condition, const char* name)
 
 CampaignPlayerSave makePlayer(std::int32_t lives,
                               std::int32_t score,
-                              std::uint16_t coins,
+                              std::int32_t coins,
                               std::uint8_t character)
 {
-    return {lives, score, coins, static_cast<std::uint8_t>(coins % 10),
-            character, 1, 2};
+    return {lives, score, coins, coins % 10, character, 1, 2};
 }
 
 void testFourPlayerRoundTrip()
@@ -35,7 +34,7 @@ void testFourPlayerRoundTrip()
     CampaignSave source{};
     source.playerCount = 4;
     for (std::uint8_t i = 0; i < 4; ++i)
-        source.players[i] = makePlayer(5 + i, 1000 * i, 10 * i, i);
+        source.players[i] = makePlayer(5 + i, 1000 * i, 70000 + 10 * i, i);
 
     std::array<std::uint8_t, CampaignSaveBlobSize> bytes{};
     std::size_t written = 0;
@@ -47,7 +46,9 @@ void testFourPlayerRoundTrip()
     check(ok, "four-player save encodes and decodes");
     check(ok && decoded.playerCount == 4 &&
           decoded.players[3].score == source.players[3].score &&
-          decoded.players[2].characterId == source.players[2].characterId,
+          decoded.players[2].characterId == source.players[2].characterId &&
+          decoded.players[3].coins == source.players[3].coins &&
+          decoded.players[3].starCoins == source.players[3].starCoins,
           "all four player records preserved");
 }
 
