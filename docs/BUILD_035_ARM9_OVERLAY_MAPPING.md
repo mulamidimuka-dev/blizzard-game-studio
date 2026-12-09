@@ -1,6 +1,6 @@
 # BUILD 035 — ARM9 Overlay Table Mapping & Exact-Image Readiness
 
-**Status:** the local NDS inspector now parses ARM9 overlay metadata and resolves Player lifecycle symbol addresses to candidate overlays. Synthetic tests and the full prototype workflow pass. No real ROM has been inspected.
+**Status:** the local NDS inspector parses ARM9 overlay metadata, resolves Player lifecycle symbol addresses to candidate overlays and can extract a verified overlay as raw bytes. Nine synthetic tests passed in CI run `48314852986`. No real ROM has been inspected.
 
 ## 1. Overlay metadata support
 `scripts/inspect-nds-rom.py` now reads:
@@ -21,7 +21,7 @@ The inspector checks these pinned symbol addresses against ARM9 overlay RAM rang
 When the exact ROM is supplied locally, the report will identify the overlay ID whose RAM range contains each address. This is metadata mapping only; it does not extract or decompress overlay binaries yet.
 
 ## 3. Full CI results
-GitHub Actions run `48314406526` (`Four-player prototype checks`) passed:
+GitHub Actions run `48314852986` (`Four-player prototype checks`) passed:
 
 | Suite | Passed | Failed |
 |---|---:|---:|
@@ -37,9 +37,9 @@ GitHub Actions run `48314406526` (`Four-player prototype checks`) passed:
 | NDS inspector | 8 | 0 |
 | Build preflight | 7 | 0 |
 
-**Total: 265 passed, 0 failed.**
+**Total: 266 passed, 0 failed.**
 
-Workspace workflow `48314406509` also passed.
+Workspace workflow `48314853227` also passed.
 
 ## 4. Remaining overlay work
 - Identify whether the target overlay files are compressed and determine the exact decompression format from the real image/tooling.
