@@ -80,6 +80,8 @@ def inspect_header(path: Path) -> dict[str, int]:
 
     arm9_offset, arm9_entry, arm9_load, arm9_size = struct.unpack_from("<IIII", header, 0x20)
     arm7_offset, arm7_entry, arm7_load, arm7_size = struct.unpack_from("<IIII", header, 0x30)
+    fat_offset, fat_size = struct.unpack_from("<II", header, 0x48)
+    arm9_overlay_offset, arm9_overlay_size = struct.unpack_from("<II", header, 0x50)
 
     sections = (
         ("ARM9", arm9_offset, arm9_size),
@@ -97,6 +99,15 @@ def inspect_header(path: Path) -> dict[str, int]:
     if max(arm9_offset, arm7_offset) < min(arm9_end, arm7_end):
         raise ValueError("ARM9 and ARM7 ROM sections overlap.")
 
+    for name, offset, size, entry_size in (
+        ("FAT", fat_offset, fat_size, 8),
+        ("ARM9 overlay table", arm9_overlay_offset, arm9_overlay_size, 32),
+    ):
+        if (offset == 0) != (size == 0):
+            raise ValueError(f"{name} offset/size must both be zero or both be nonzero.")
+        if size and (size % entry_size != 0 or offset < HEADER_SIZE or offset + size > file_size):
+            raise ValueError(f"{name} bounds or entry size invalid.")
+
     return {
         "arm9_offset": arm9_offset,
         "arm9_entry": arm9_entry,
@@ -106,7 +117,56 @@ def inspect_header(path: Path) -> dict[str, int]:
         "arm7_entry": arm7_entry,
         "arm7_load": arm7_load,
         "arm7_size": arm7_size,
+        "fat_offset": fat_offset,
+        "fat_size": fat_size,
+        "arm9_overlay_offset": arm9_overlay_offset,
+        "arm9_overlay_size": arm9_overlay_size,
     }
+
+
+def inspect_arm9_overlays(path: Path, header: dict[str, int]) -> list[dict[str, int]]:
+    if header["arm9_overlay_size"] == 0:
+        return []
+
+    fat_count = header["fat_size"] // 8
+    overlays = []
+    with path.open("rb") as stream:
+        for index in range(header["arm9_overlay_size"] // 32):
+            stream.seek(header["arm9_overlay_offset"] + index * 32)
+            raw = stream.read(32)
+            if len(raw) != 32:
+                raise ValueError("Unexpected end of ARM9 overlay table.")
+            overlay_id, ram_address, ram_size, bss_size, init_start, init_end, file_id, reserved = struct.unpack("<IIIIIIII", raw)
+            if file_id >= fat_count:
+                raise ValueError(f"ARM9 overlay {overlay_id} references missing FAT file ID {file_id}.")
+            stream.seek(header["fat_offset"] + file_id * 8)
+            fat_entry = stream.read(8)
+            if len(fat_entry) != 8:
+                raise ValueError("Unexpected end of FAT while resolving overlay file.")
+            file_offset, file_size = struct.unpack("<II", fat_entry)
+            if file_size == 0 or file_offset + file_size > path.stat().st_size:
+                raise ValueError(f"ARM9 overlay {overlay_id} file bounds invalid.")
+            overlays.append({
+                "overlay_id": overlay_id,
+                "ram_address": ram_address,
+                "ram_size": ram_size,
+                "bss_size": bss_size,
+                "static_init_start": init_start,
+                "static_init_end": init_end,
+                "file_id": file_id,
+                "file_offset": file_offset,
+                "file_size": file_size,
+                "reserved": reserved,
+            })
+    return overlays
+
+
+def find_overlay_for_address(overlays: list[dict[str, int]], address: int) -> int | None:
+    matches = [
+        item["overlay_id"] for item in overlays
+        if item["ram_address"] <= address < item["ram_address"] + item["ram_size"]
+    ]
+    return matches[0] if len(matches) == 1 else None
 
 
 def find_repo_root(start: Path) -> Path | None:
@@ -202,10 +262,22 @@ def main() -> int:
     header = inspect_header(rom)
     reference_match = hashes == EXPECTED
 
+    overlays = inspect_arm9_overlays(rom, header)
+    overlay_symbols = {
+        "Player_constructor": 0x021090DC,
+        "Player_destructor": 0x02109064,
+        "Player_deleting_destructor": 0x02108FE4,
+    }
+    overlay_candidates = {
+        name: find_overlay_for_address(overlays, address)
+        for name, address in overlay_symbols.items()
+    }
     report = {
         "rom_identity": hashes,
         "upstream_reference_match": reference_match,
         "nds_header": header,
+        "arm9_overlays": overlays,
+        "player_overlay_candidates": overlay_candidates,
     }
 
     print(json.dumps(report, indent=2, sort_keys=True))
