@@ -54,5 +54,15 @@ jobs:
             -o /tmp/test-player-slot-registry
           /tmp/test-player-slot-registry
 
+      - name: Compile and test the four-stream input router
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            -Iprototype/four-player \
+            prototype/four-player/PlayerRoster.cpp \
+            prototype/four-player/InputRouter.cpp \
+            tests/test-input-router.cpp \
+            -o /tmp/test-input-router
+          /tmp/test-input-router
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
