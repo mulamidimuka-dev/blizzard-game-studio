@@ -1,6 +1,6 @@
 # BUILD 032 — Four-Player Runtime Integration Facade
 
-**Status:** standalone integration facade implemented. It composes the roster, lobby, input, player registry, actor filter, camera binding and campaign save prototypes into one per-console runtime context.
+**Status:** standalone integration facade implemented and GitHub Actions verified: 37 passed, 0 failed (run `48313453994`). It composes the roster, lobby, input, player registry, actor filter, camera binding and campaign save prototypes into one per-console runtime context.
 
 ## Added files
 - `prototype/four-player/FourPlayerRuntime.hpp`
