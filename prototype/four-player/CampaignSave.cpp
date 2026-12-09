@@ -103,8 +103,8 @@ bool encodeCampaignSave(const CampaignSave& save,
         const CampaignPlayerSave& player = save.players[i];
         writeU32(output + offset, static_cast<std::uint32_t>(player.lives)); offset += 4;
         writeU32(output + offset, static_cast<std::uint32_t>(player.score)); offset += 4;
-        writeU16(output + offset, player.coins); offset += 2;
-        output[offset++] = player.starCoins;
+        writeU32(output + offset, static_cast<std::uint32_t>(player.coins)); offset += 4;
+        writeU32(output + offset, static_cast<std::uint32_t>(player.starCoins)); offset += 4;
         output[offset++] = player.characterId;
         output[offset++] = player.powerup;
         output[offset++] = player.inventoryPowerup;
@@ -139,8 +139,8 @@ bool decodeCampaignSave(const std::uint8_t* data,
     for (std::uint8_t i = 0; i < MaxPlayers; ++i) {
         decoded.players[i].lives = static_cast<std::int32_t>(readU32(data + offset)); offset += 4;
         decoded.players[i].score = static_cast<std::int32_t>(readU32(data + offset)); offset += 4;
-        decoded.players[i].coins = readU16(data + offset); offset += 2;
-        decoded.players[i].starCoins = data[offset++];
+        decoded.players[i].coins = static_cast<std::int32_t>(readU32(data + offset)); offset += 4;
+        decoded.players[i].starCoins = static_cast<std::int32_t>(readU32(data + offset)); offset += 4;
         decoded.players[i].characterId = data[offset++];
         decoded.players[i].powerup = data[offset++];
         decoded.players[i].inventoryPowerup = data[offset++];
