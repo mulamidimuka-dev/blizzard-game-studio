@@ -1,0 +1,40 @@
+# BUILD 034 — Exact NDS Image Inspection & ARM9 Extraction Tool
+
+**Status:** local inspection utility and synthetic-header tests added. It has not been run against a real ROM in this workspace.
+
+## Added files
+- `scripts/inspect-nds-rom.py`
+- `tests/test-nds-inspector.py`
+
+## Utility behavior
+- Computes file size, CRC32, MD5, SHA-1 and SHA-256 locally.
+- Parses the NDS header's ARM9/ARM7 ROM offsets, entry points, load addresses and sizes.
+- Rejects truncated headers, out-of-range sections and overlapping ARM9/ARM7 regions.
+- Optionally verifies the upstream-documented clean USA base image.
+- Only after checksum verification, optionally extracts the ARM9 binary to an absolute output path outside the BGS Git worktree.
+- Optionally emits both ARM-mode and Thumb-candidate disassembly windows for selected pinned symbol addresses when `arm-none-eabi-objdump` is available.
+- Does not modify, patch, upload or commit the ROM.
+
+## Local usage
+Inspection only:
+```bash
+python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds
+```
+
+Verify and extract ARM9 outside the repository:
+```bash
+python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-reference --extract-arm9 /absolute/output/arm9.bin
+```
+
+Verify, extract and generate disassembly candidates:
+```bash
+python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-reference --extract-arm9 /absolute/output/arm9.bin --disassemble-dir /absolute/output/disassembly
+```
+
+ARM/Thumb outputs are candidates for manual inspection. The script does not infer instruction mode or certify hook bytes. Symbols belonging to overlays are skipped because this tool extracts only the main ARM9 binary.
+
+## Safety
+ROM and extracted ARM9 code must remain local and outside the public repository. The extraction/disassembly options require the upstream reference checksum to pass. Do not upload the ROM, ARM9 binary, extracted game assets or private SDK headers.
+
+## Next
+**BUILD 035 — NDS Inspector CI Tests & Exact-Image Gate Integration.** Run the synthetic parser tests in CI, connect the inspector's reference-hash logic to the build preflight protocol, and document the overlay extraction work still required for Player constructor/destructor symbols.
