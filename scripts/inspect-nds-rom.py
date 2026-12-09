@@ -305,26 +305,28 @@ def extract_overlay(rom: Path, overlay: dict[str, int], output: Path) -> Path:
     return output
 
 
-def disassemble_arm9(binary: Path, info: dict[str, int], output_dir: Path, objdump: str) -> list[str]:
+def disassemble_symbols(binary: Path, load_address: int, image_size: int,
+                        output_dir: Path, objdump: str,
+                        symbols: tuple[tuple[str, int, int], ...],
+                        prefix: str, image_label: str) -> list[str]:
     tool = shutil.which(objdump)
     if tool is None:
         raise ValueError(f"Disassembler not found on PATH: {objdump}")
 
-    load = info["arm9_load"]
-    end = load + info["arm9_size"]
+    end = load_address + image_size
     written: list[str] = []
 
-    for name, address, window in SYMBOLS:
-        if not (load <= address < end):
-            written.append(f"{name}: skipped, address outside main ARM9 image")
+    for name, address, window in symbols:
+        if not (load_address <= address < end):
+            written.append(f"{name}: skipped, address outside {image_label}")
             continue
 
         stop = min(address + window, end)
         for mode, extra in (("arm", []), ("thumb_candidate", ["-M", "force-thumb"])):
-            destination = output_dir / f"{name}.{mode}.txt"
+            destination = output_dir / f"{prefix}_{name}.{mode}.txt"
             command = [
                 tool, "-D", "-b", "binary", "-m", "arm",
-                f"--adjust-vma=0x{load:x}",
+                f"--adjust-vma=0x{load_address:x}",
                 f"--start-address=0x{address:x}",
                 f"--stop-address=0x{stop:x}",
                 *extra,
@@ -332,13 +334,41 @@ def disassemble_arm9(binary: Path, info: dict[str, int], output_dir: Path, objdu
             ]
             result = subprocess.run(command, check=False, capture_output=True, text=True)
             destination.write_text(
-                result.stdout + (("\nSTDERR:\n" + result.stderr) if result.stderr else ""),
+                result.stdout + (("\\nSTDERR:\\n" + result.stderr) if result.stderr else ""),
                 encoding="utf-8",
             )
             if result.returncode != 0:
                 raise ValueError(f"objdump failed for {name} ({mode}): {result.stderr.strip()}")
             written.append(str(destination))
     return written
+
+
+def disassemble_arm9(binary: Path, info: dict[str, int],
+                     output_dir: Path, objdump: str) -> list[str]:
+    return disassemble_symbols(
+        binary, info["arm9_load"], info["arm9_size"], output_dir,
+        objdump, SYMBOLS, "arm9", "main ARM9 image",
+    )
+
+
+def disassemble_overlay(binary: Path, overlay: dict[str, int],
+                        output_dir: Path, objdump: str) -> list[str]:
+    if binary.stat().st_size != overlay["ram_size"]:
+        raise ValueError("Overlay binary size must exactly match its declared RAM size.")
+
+    symbols = tuple(
+        (name, address, 0xA0)
+        for name, address, expected_id in OVERLAY_SYMBOLS
+        if expected_id == overlay["overlay_id"]
+    )
+    if not symbols:
+        raise ValueError(f"No pinned lifecycle symbols are assigned to overlay {overlay['overlay_id']}.")
+
+    return disassemble_symbols(
+        binary, overlay["ram_address"], overlay["ram_size"], output_dir,
+        objdump, symbols, f"overlay{overlay['overlay_id']}",
+        f"overlay {overlay['overlay_id']} image",
+    )
 
 
 def main() -> int:
