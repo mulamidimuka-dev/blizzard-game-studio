@@ -6,6 +6,9 @@ import sys
 from pathlib import Path
 
 REFERENCE_COMMIT = "5ebd4318e438234f1cd9ef2686783009a6d4834f"
+MANIFEST_PATH = Path(__file__).resolve().parents[1] / "data" / "arm9-hook-investigation-targets.json"
+HOOK_MANIFEST = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+EXPECTED_SITES = {item["name"]: item for item in HOOK_MANIFEST["symbols"]}
 
 
 def validate_review(data: dict) -> list[str]:
@@ -55,6 +58,20 @@ def validate_review(data: dict) -> list[str]:
             errors.append(f"{prefix}.code_cave_verified must remain false")
         if site.get("hook_approved") is not False:
             errors.append(f"{prefix}.hook_approved must remain false")
+
+        if isinstance(name, str) and name in EXPECTED_SITES:
+            expected = EXPECTED_SITES[name]
+            for key in ("address", "region", "overlay_id"):
+                if site.get(key) != expected.get(key):
+                    errors.append(f"{prefix}.{key} differs from the hook investigation manifest")
+
+    if names != set(EXPECTED_SITES):
+        missing = sorted(set(EXPECTED_SITES) - names)
+        extra = sorted(names - set(EXPECTED_SITES))
+        if missing:
+            errors.append("review is missing manifest sites: " + ", ".join(missing))
+        if extra:
+            errors.append("review has sites absent from the manifest: " + ", ".join(extra))
 
     return errors
 
