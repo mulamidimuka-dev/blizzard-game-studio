@@ -91,6 +91,21 @@ class NdsInspectorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.inspect_arm9_overlays(rom, header)
 
+
+    def test_output_path_must_be_absolute_and_outside_repo(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo_root = Path(directory) / "repo"
+            repo_root.mkdir()
+            with self.assertRaises(ValueError):
+                MODULE.require_outside_repo(Path("relative.bin"), repo_root)
+            with self.assertRaises(ValueError):
+                MODULE.require_outside_repo(repo_root / "rom.nds", repo_root)
+            external = Path(directory) / "external.bin"
+            self.assertEqual(
+                MODULE.require_outside_repo(external, repo_root),
+                external.resolve()
+            )
+
     def test_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
             rom = self.make_fixture(Path(directory) / "hash.nds")
