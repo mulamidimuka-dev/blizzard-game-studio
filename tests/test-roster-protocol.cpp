@@ -97,13 +97,15 @@ void testAckWireAndMask()
     check(encodeRosterAck(roster, 0, ackBytes.data(), ackBytes.size(), &written),
           "connected client ACK encodes");
     check(written == RosterAckMessageSize &&
-          decodeRosterAck(ackBytes.data(), written, roster, &senderAid) &&
+          decodeRosterAck(ackBytes.data(), written, roster, 0, &senderAid) &&
           senderAid == 0,
           "ACK decodes with sender AID");
 
     check(!encodeRosterAck(roster, 1, ackBytes.data(), ackBytes.size(), &written),
           "unknown AID cannot encode ACK");
-    check(!decodeRosterAck(ackBytes.data(), written - 1, roster, &senderAid),
+    check(!decodeRosterAck(ackBytes.data(), written, roster, 2, &senderAid),
+          "ACK sender must match transport AID");
+    check(!decodeRosterAck(ackBytes.data(), written - 1, roster, 0, &senderAid),
           "truncated ACK rejected");
 
     std::uint8_t mask = 0;
@@ -120,6 +122,9 @@ void testAckWireAndMask()
           "second client ACK recorded");
     check(allRosterAcknowledgementsReceived(roster, mask),
           "all connected AIDs complete roster ACK mask");
+    check(!allRosterAcknowledgementsReceived(roster,
+                                              static_cast<std::uint8_t>(mask | 0x80)),
+          "unknown acknowledgement bits rejected");
 
     check(!recordRosterAcknowledgement(roster, 1, roster.generation,
                                        roster.checksum, &mask),
