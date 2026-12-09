@@ -38,6 +38,26 @@ SYMBOLS = (
     ("Game_resetPlayerState", 0x02020628, 0x80),
 )
 
+
+MAIN_ARM9_SYMBOLS = (
+    ("PacketBuffer_send", 0x02010B34),
+    ("PacketBuffer_create", 0x02010BB0),
+    ("PacketBuffer_constructor", 0x02010CC8),
+    ("PacketBuffer_destructor", 0x02010C74),
+    ("PacketSequencer_write", 0x02010DF8),
+    ("PacketSequencer_delete", 0x02010E40),
+    ("PacketSequencer_create", 0x02010E60),
+    ("PacketSequencer_advance", 0x02011380),
+    ("Packet_process_receive", 0x020114B4),
+    ("Packet_process_send", 0x0201157C),
+    ("Game_getPlayerCount", 0x020202A0),
+    ("Game_setPlayerCount", 0x020202B0),
+    ("Game_spawnPlayer", 0x02020590),
+    ("Game_getPlayer", 0x02020608),
+    ("Game_setPlayer", 0x02020618),
+    ("Game_resetPlayerState", 0x02020628),
+)
+
 OVERLAY_SYMBOLS = (
     ("Actor_spawnActor", 0x020A0B64, 0),
     ("StageEntity_destroy", 0x02099884, 0),
@@ -228,6 +248,45 @@ def find_overlay_for_address(overlays: list[dict[str, int]], address: int) -> in
     return matches[0] if len(matches) == 1 else None
 
 
+
+def validate_symbol_map(header: dict[str, int],
+                        overlays: list[dict[str, int]]) -> dict[str, object]:
+    main_start = header["arm9_load"]
+    main_end = main_start + header["arm9_size"]
+    results = []
+
+    for name, address in MAIN_ARM9_SYMBOLS:
+        in_main = main_start <= address < main_end
+        overlay_id = find_overlay_for_address(overlays, address)
+        actual_region = "main_arm9" if in_main else (
+            f"arm9_overlay_{overlay_id}" if overlay_id is not None else "unmapped"
+        )
+        results.append({
+            "symbol": name,
+            "address": f"0x{address:08x}",
+            "expected_region": "main_arm9",
+            "actual_region": actual_region,
+            "matches": in_main and overlay_id is None,
+        })
+
+    for name, address, expected_overlay_id in OVERLAY_SYMBOLS:
+        detected_id = find_overlay_for_address(overlays, address)
+        results.append({
+            "symbol": name,
+            "address": f"0x{address:08x}",
+            "expected_region": f"arm9_overlay_{expected_overlay_id}",
+            "actual_region": f"arm9_overlay_{detected_id}" if detected_id is not None else "unmapped",
+            "matches": detected_id == expected_overlay_id,
+        })
+
+    return {
+        "all_symbols_match": all(item["matches"] for item in results),
+        "matched_symbols": sum(1 for item in results if item["matches"]),
+        "total_symbols": len(results),
+        "symbols": results,
+    }
+
+
 def find_repo_root(start: Path) -> Path | None:
     for parent in (start, *start.parents):
         if (parent / ".git").exists():
@@ -378,6 +437,8 @@ def main() -> int:
                         help="Require the upstream-documented USA image size and hashes.")
     parser.add_argument("--extract-arm9", help="Absolute output path outside the Git worktree.")
     parser.add_argument("--disassemble-dir", help="Absolute output directory outside the Git worktree.")
+    parser.add_argument("--validate-symbol-map", action="store_true",
+                        help="Cross-check pinned main/overlay symbol regions against the ROM header.")
     parser.add_argument("--inspect-overlay-id", type=int, help="Print raw header/trailer metadata for this ARM9 overlay.")
     parser.add_argument("--extract-overlay-id", type=int, help="Extract this ARM9 overlay as raw bytes.")
     parser.add_argument("--overlay-output", help="Absolute raw overlay output path outside the Git worktree.")
@@ -403,6 +464,12 @@ def main() -> int:
     reference_match = hashes == EXPECTED
 
     overlays = inspect_arm9_overlays(rom, header)
+    symbol_validation = validate_symbol_map(header, overlays) if args.validate_symbol_map else None
+    if args.validate_symbol_map:
+        if not args.verify_reference or not reference_match:
+            raise ValueError("--validate-symbol-map requires the upstream reference checksum to pass.")
+        print(json.dumps({"symbol_map_validation": symbol_validation},
+                         indent=2, sort_keys=True))
     overlay_candidates = {
         name: {
             "address": address,
@@ -418,6 +485,8 @@ def main() -> int:
         "arm9_overlays": overlays,
         "player_overlay_candidates": overlay_candidates,
     }
+    if symbol_validation is not None:
+        report["symbol_map_validation"] = symbol_validation
 
     print(json.dumps(report, indent=2, sort_keys=True))
 
