@@ -7,15 +7,15 @@
 namespace Blizzard::Coop {
 
 constexpr std::uint8_t CampaignSaveVersion = 1;
-constexpr std::size_t CampaignSaveRecordSize = 14;
+constexpr std::size_t CampaignSaveRecordSize = 19;
 constexpr std::size_t CampaignSavePayloadSize = 4 * CampaignSaveRecordSize;
-constexpr std::size_t CampaignSaveBlobSize = 68;
+constexpr std::size_t CampaignSaveBlobSize = 88;
 
 struct CampaignPlayerSave {
     std::int32_t lives;
     std::int32_t score;
-    std::uint16_t coins;
-    std::uint8_t starCoins;
+    std::int32_t coins;
+    std::int32_t starCoins;
     std::uint8_t characterId;
     std::uint8_t powerup;
     std::uint8_t inventoryPowerup;
