@@ -126,6 +126,56 @@ void testHostAuthority()
           "client cannot replace host-authoritative save");
 }
 
+
+void testSignedBoundaries()
+{
+    CampaignSave source{};
+    source.playerCount = 4;
+    source.players[0] = {
+        INT32_MIN, INT32_MAX, INT32_MIN, INT32_MAX, 0, 1, 2
+    };
+    source.players[1] = {
+        INT32_MAX, INT32_MIN, INT32_MAX, INT32_MIN, 1, 2, 3
+    };
+    source.players[2] = makePlayer(1, 2, 70000, 2);
+    source.players[3] = makePlayer(3, 4, 90000, 3);
+
+    std::array<std::uint8_t, CampaignSaveBlobSize> bytes{};
+    std::size_t written = 0;
+    CampaignSave decoded{};
+    const bool ok = encodeCampaignSave(source, bytes.data(), bytes.size(), &written) &&
+                    decodeCampaignSave(bytes.data(), written, &decoded);
+    check(ok && decoded.players[0].lives == INT32_MIN &&
+          decoded.players[0].score == INT32_MAX &&
+          decoded.players[0].coins == INT32_MIN &&
+          decoded.players[0].starCoins == INT32_MAX,
+          "signed 32-bit save counters preserve boundary values");
+}
+
+void testSingleBitMutations()
+{
+    CampaignSave source{};
+    source.playerCount = 4;
+    for (std::uint8_t i = 0; i < 4; ++i)
+        source.players[i] = makePlayer(4 + i, 100 + i, 70000 + i, i);
+
+    std::array<std::uint8_t, CampaignSaveBlobSize> bytes{};
+    std::size_t written = 0;
+    encodeCampaignSave(source, bytes.data(), bytes.size(), &written);
+
+    bool allRejected = true;
+    for (std::size_t i = 0; i < bytes.size(); ++i) {
+        for (std::uint8_t bit = 0; bit < 8; ++bit) {
+            auto mutated = bytes;
+            mutated[i] ^= static_cast<std::uint8_t>(1u << bit);
+            CampaignSave decoded{};
+            if (decodeCampaignSave(mutated.data(), mutated.size(), &decoded))
+                allRejected = false;
+        }
+    }
+    check(allRejected, "all single-bit mutations across the save blob rejected");
+}
+
 } // namespace
 
 int main()
@@ -134,6 +184,8 @@ int main()
     testLegacyMigration();
     testCorruptionAndBounds();
     testHostAuthority();
+    testSignedBoundaries();
+    testSingleBitMutations();
     std::printf("\nCampaign save tests: %d passed, %d failed.\n", passes, failures);
     return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
