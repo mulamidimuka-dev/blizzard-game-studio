@@ -24,7 +24,7 @@ ACK message payload is 9 bytes: generation (4), roster checksum (4), sender AID 
 ## ACK semantics
 - Host's own AID bit is pre-set when beginning acknowledgement collection.
 - Expected ACK mask is computed from connected roster entries, not player-slot indexes.
-- Each ACK must come from a connected AID and match the current roster generation and checksum.
+- Each ACK's payload AID must match the actual transport sender AID, must belong to a connected roster entry, and must match the current roster generation and checksum.
 - Launch readiness is true only when all currently connected AID bits are acknowledged.
 
 ## Security and reliability boundary
