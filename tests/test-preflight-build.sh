@@ -28,7 +28,7 @@ GIT
 chmod +x "$FAKE_BIN/git"
 
 # Supply only ordinary host utilities needed to reach each intended gate.
-for tool in wc tr dirname basename pwd sha256sum sha1sum md5sum; do
+for tool in bash wc tr dirname basename pwd sha256sum sha1sum md5sum truncate; do
   source_path="$(command -v "$tool")"
   ln -sf "$source_path" "$FAKE_BIN/$tool"
 done
