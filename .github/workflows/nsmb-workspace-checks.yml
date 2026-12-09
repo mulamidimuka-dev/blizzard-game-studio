@@ -23,3 +23,7 @@ jobs:
       - name: Check workspace structure and upstream revision
         shell: bash
         run: bash tools/check-upstream.sh
+
+      - name: Check preflight script syntax
+        shell: bash
+        run: bash -n tools/preflight.sh
