@@ -1,0 +1,28 @@
+name: Four-player prototype checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  roster-and-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile and test the four-player roster prototype
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            -Iprototype/four-player \
+            prototype/four-player/PlayerRoster.cpp \
+            tests/test-player-roster.cpp \
+            -o /tmp/test-player-roster
+          /tmp/test-player-roster
+
+      - name: Test local build preflight rejection paths
+        run: bash tests/test-preflight-build.sh
