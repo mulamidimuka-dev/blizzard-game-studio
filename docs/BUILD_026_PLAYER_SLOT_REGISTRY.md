@@ -1,6 +1,6 @@
 # BUILD 026 — Four-Slot Player Object Registry Prototype
 
-**Status:** a fixed-capacity sidecar registry and lifecycle state machine have been implemented under the standalone prototype. It does not allocate, construct or destroy actual Nintendo DS `Player` objects and is not linked to the upstream game.
+**Status:** a fixed-capacity sidecar registry and lifecycle state machine have been implemented and GitHub Actions verified: 32 passed, 0 failed. It does not allocate, construct or destroy actual Nintendo DS `Player` objects and is not linked to the upstream game.
 
 ## Added files
 - `prototype/four-player/PlayerSlotRegistry.hpp`
