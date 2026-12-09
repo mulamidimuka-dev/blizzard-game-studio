@@ -49,6 +49,61 @@ OVERLAY_SYMBOLS = (
 HEADER_SIZE = 0x200
 
 
+
+def decompress_nitro_lz77(data: bytes, max_output_size: int,
+                          expected_output_size: int | None = None) -> bytes:
+    """Decode a 0x10 Nitro LZ77 stream with strict bounds.
+
+    This helper is not automatically applied to extracted overlays. The caller
+    must positively identify the stream format first.
+    """
+    if len(data) < 4 or data[0] != 0x10:
+        raise ValueError("Input is not a supported 0x10 Nitro LZ77 stream.")
+    if max_output_size < 0:
+        raise ValueError("Maximum output size cannot be negative.")
+
+    output_size = data[1] | (data[2] << 8) | (data[3] << 16)
+    if output_size > max_output_size:
+        raise ValueError("Decompressed output exceeds the configured size limit.")
+    if expected_output_size is not None and output_size != expected_output_size:
+        raise ValueError("Decompressed size does not match the expected size.")
+
+    output = bytearray()
+    position = 4
+    while len(output) < output_size:
+        if position >= len(data):
+            raise ValueError("Truncated Nitro LZ77 flag group.")
+        flags = data[position]
+        position += 1
+
+        for bit in range(7, -1, -1):
+            if len(output) >= output_size:
+                break
+
+            if flags & (1 << bit):
+                if position + 2 > len(data):
+                    raise ValueError("Truncated Nitro LZ77 back-reference.")
+                first = data[position]
+                second = data[position + 1]
+                position += 2
+
+                count = (first >> 4) + 3
+                distance = (((first & 0x0F) << 8) | second) + 1
+                if distance > len(output):
+                    raise ValueError("Nitro LZ77 back-reference precedes output start.")
+
+                count = min(count, output_size - len(output))
+                for _ in range(count):
+                    output.append(output[-distance])
+            else:
+                if position >= len(data):
+                    raise ValueError("Truncated Nitro LZ77 literal.")
+                output.append(data[position])
+                position += 1
+
+    return bytes(output)
+
+
 def hash_file(path: Path) -> dict[str, str | int]:
     md5 = hashlib.md5()
     sha1 = hashlib.sha1()
