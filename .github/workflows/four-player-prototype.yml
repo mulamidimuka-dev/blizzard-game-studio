@@ -64,5 +64,15 @@ jobs:
             -o /tmp/test-input-router
           /tmp/test-input-router
 
+      - name: Compile and test four-slot actor player filters
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            -Iprototype/four-player \
+            prototype/four-player/PlayerRoster.cpp \
+            prototype/four-player/ActorPlayerFilter.cpp \
+            tests/test-actor-player-filter.cpp \
+            -o /tmp/test-actor-player-filter
+          /tmp/test-actor-player-filter
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
