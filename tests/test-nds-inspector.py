@@ -140,6 +140,33 @@ class NdsInspectorTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 MODULE.extract_overlay(rom, overlay, output)
 
+
+    def test_nitro_lz77_literals_and_backreferences(self):
+        literals = b"\\x10\\x05\\x00\\x00\\x00ABCDE"
+        self.assertEqual(MODULE.decompress_nitro_lz77(literals, 16), b"ABCDE")
+
+        repeated = b"\\x10\\x09\\x00\\x00\\x10ABC\\x30\\x02"
+        self.assertEqual(
+            MODULE.decompress_nitro_lz77(repeated, 16),
+            b"ABCABCABC"
+        )
+
+    def test_nitro_lz77_bounds_and_malformed_streams(self):
+        with self.assertRaises(ValueError):
+            MODULE.decompress_nitro_lz77(b"\\x11\\x00\\x00\\x00", 16)
+        with self.assertRaises(ValueError):
+            MODULE.decompress_nitro_lz77(b"\\x10\\x05", 16)
+        with self.assertRaises(ValueError):
+            MODULE.decompress_nitro_lz77(b"\\x10\\x01\\x00\\x00\\x00", 16)
+        with self.assertRaises(ValueError):
+            MODULE.decompress_nitro_lz77(b"\\x10\\x03\\x00\\x00\\x80\\x00", 16)
+        with self.assertRaises(ValueError):
+            MODULE.decompress_nitro_lz77(b"\\x10\\x03\\x00\\x00\\x80\\x00\\x00", 16)
+        with self.assertRaises(ValueError):
+            MODULE.decompress_nitro_lz77(b"\\x10\\x05\\x00\\x00\\x00ABCDE", 4)
+        with self.assertRaises(ValueError):
+            MODULE.decompress_nitro_lz77(b"\\x10\\x05\\x00\\x00\\x00ABCDE", 16, 6)
+
     def test_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
             rom = self.make_fixture(Path(directory) / "hash.nds")
