@@ -280,6 +280,18 @@ def inspect_overlay_blob(rom: Path, overlay: dict[str, int]) -> dict[str, str | 
     }
 
 
+def decompress_overlay_blob(rom: Path, overlay: dict[str, int],
+                            max_output_size: int) -> bytes:
+    with rom.open("rb") as stream:
+        stream.seek(overlay["file_offset"])
+        raw = stream.read(overlay["file_size"])
+    return decompress_nitro_lz77(
+        raw,
+        max_output_size=min(max_output_size, overlay["ram_size"]),
+        expected_output_size=overlay["ram_size"],
+    )
+
+
 def extract_overlay(rom: Path, overlay: dict[str, int], output: Path) -> Path:
     with rom.open("rb") as source, output.open("xb") as target:
         source.seek(overlay["file_offset"])
@@ -339,6 +351,8 @@ def main() -> int:
     parser.add_argument("--inspect-overlay-id", type=int, help="Print raw header/trailer metadata for this ARM9 overlay.")
     parser.add_argument("--extract-overlay-id", type=int, help="Extract this ARM9 overlay as raw bytes.")
     parser.add_argument("--overlay-output", help="Absolute raw overlay output path outside the Git worktree.")
+    parser.add_argument("--decompress-overlay-id", type=int, help="Decode this overlay only if it is a size-matching 0x10 stream.")
+    parser.add_argument("--decompressed-output", help="Absolute decompressed output path outside the Git worktree.")
     parser.add_argument("--objdump", default="arm-none-eabi-objdump")
     parser.add_argument("--json", help="Optional absolute metadata JSON path outside the Git worktree.")
     args = parser.parse_args()
@@ -381,7 +395,8 @@ def main() -> int:
         raise ValueError("ROM does not match the upstream-documented clean USA image.")
 
     if (args.extract_arm9 or args.disassemble_dir or
-            args.extract_overlay_id is not None or args.inspect_overlay_id is not None):
+            args.extract_overlay_id is not None or args.inspect_overlay_id is not None or
+            args.decompress_overlay_id is not None):
         if not args.verify_reference or not reference_match:
             raise ValueError("ARM9/overlay extraction and disassembly require --verify-reference to pass.")
     if args.disassemble_dir and not args.extract_arm9:
@@ -398,9 +413,14 @@ def main() -> int:
         raise ValueError("--extract-overlay-id requires --overlay-output.")
     if args.overlay_output and args.extract_overlay_id is None:
         raise ValueError("--overlay-output requires --extract-overlay-id.")
+    if args.decompress_overlay_id is not None and not args.decompressed_output:
+        raise ValueError("--decompress-overlay-id requires --decompressed-output.")
+    if args.decompressed_output and args.decompress_overlay_id is None:
+        raise ValueError("--decompressed-output requires --decompress-overlay-id.")
 
     extracted = None
     extracted_overlay = None
+    decompressed_overlay = None
     if args.extract_overlay_id is not None:
         overlay = next((item for item in overlays
                         if item["overlay_id"] == args.extract_overlay_id), None)
@@ -411,6 +431,20 @@ def main() -> int:
         extracted_overlay = extract_overlay(rom, overlay, overlay_path)
         print(f"Raw ARM9 overlay {args.extract_overlay_id} extracted locally: "
               f"{overlay_path} ({overlay['file_size']} bytes). No decompression performed.")
+
+    if args.decompress_overlay_id is not None:
+        overlay = next((item for item in overlays
+                        if item["overlay_id"] == args.decompress_overlay_id), None)
+        if overlay is None:
+            raise ValueError(f"ARM9 overlay ID {args.decompress_overlay_id} was not found.")
+        decompressed_path = require_outside_repo(Path(args.decompressed_output), repo_root)
+        decompressed_path.parent.mkdir(parents=True, exist_ok=True)
+        decoded = decompress_overlay_blob(rom, overlay, max_output_size=16 * 1024 * 1024)
+        with decompressed_path.open("xb") as output:
+            output.write(decoded)
+        decompressed_overlay = decompressed_path
+        print(f"ARM9 overlay {args.decompress_overlay_id} decoded as 0x10 LZ77: "
+              f"{decompressed_path} ({len(decoded)} bytes).")
 
     if args.extract_arm9:
         destination = require_outside_repo(Path(args.extract_arm9), repo_root)
@@ -428,7 +462,8 @@ def main() -> int:
         json_path = require_outside_repo(Path(args.json), repo_root)
         if (json_path == rom or
                 (extracted is not None and json_path == extracted) or
-                (extracted_overlay is not None and json_path == extracted_overlay)):
+                (extracted_overlay is not None and json_path == extracted_overlay) or
+                (decompressed_overlay is not None and json_path == decompressed_overlay)):
             raise ValueError("JSON output path must not overwrite the ROM or extracted code binaries.")
         json_path.parent.mkdir(parents=True, exist_ok=True)
         json_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
