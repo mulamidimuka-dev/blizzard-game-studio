@@ -84,7 +84,7 @@ void testHostSaveAuthority()
     FourPlayerRuntime host{};
     FourPlayerRuntime client{};
     initializeFourPlayerRuntime(&host, roster, roster.hostAid, 1, 0, save);
-    initializeFourPlayerRuntime(&client, roster.entries[1].aid, 1, 0, save);
+    initializeFourPlayerRuntime(&client, roster, roster.entries[1].aid, 1, 0, save);
 
     std::array<std::uint8_t, CampaignSaveBlobSize> bytes{};
     std::size_t written = 0;
