@@ -30,7 +30,7 @@ upstream_dir="$repo_root/vendor/nsmb-coop"
 [[ -d "$upstream_dir/.git" || -f "$upstream_dir/.git" ]] || fail "Upstream submodule is not initialized."
 rom_real="$(cd "$(dirname "$rom")" && pwd -P)/$(basename "$rom")"
 case "$rom_real" in "$repo_root"/*) fail "Keep the ROM outside the Git worktree." ;; esac
-nitro_root="\${NSMB_NITRO_ROOT:-}"
+nitro_root="${NSMB_NITRO_ROOT:-}"
 [[ -n "$nitro_root" ]] || fail "NSMB_NITRO_ROOT is not set."
 [[ -d "$nitro_root/include" ]] || fail "NSMB_NITRO_ROOT must contain include/."
 nitro_real="$(cd "$nitro_root" && pwd -P)"
@@ -42,11 +42,11 @@ actual_upstream="$(git -C "$upstream_dir" rev-parse HEAD)"
 [[ "$actual_upstream" = "$UPSTREAM_PIN" ]] || fail "Upstream commit mismatch: expected $UPSTREAM_PIN, got $actual_upstream."
 actual_size="$(wc -c < "$rom" | tr -d '[:space:]')"
 [[ "$actual_size" = "$EXPECTED_SIZE" ]] || fail "ROM size mismatch: expected $EXPECTED_SIZE bytes, got $actual_size."
-hash_line="$(sha256sum "$rom")"; actual_sha256="\${hash_line%% *}"
+hash_line="$(sha256sum "$rom")"; actual_sha256="${hash_line%% *}"
 [[ "$actual_sha256" = "$EXPECTED_SHA256" ]] || fail "ROM SHA-256 mismatch."
-hash_line="$(sha1sum "$rom")"; actual_sha1="\${hash_line%% *}"
+hash_line="$(sha1sum "$rom")"; actual_sha1="${hash_line%% *}"
 [[ "$actual_sha1" = "$EXPECTED_SHA1" ]] || fail "ROM SHA-1 mismatch."
-hash_line="$(md5sum "$rom")"; actual_md5="\${hash_line%% *}"
+hash_line="$(md5sum "$rom")"; actual_md5="${hash_line%% *}"
 [[ "$actual_md5" = "$EXPECTED_MD5" ]] || fail "ROM MD5 mismatch."
 if command -v crc32 >/dev/null 2>&1; then
   actual_crc="$(crc32 "$rom" | tr '[:upper:]' '[:lower:]')"
@@ -61,7 +61,7 @@ if ((do_build)); then
   cd "$upstream_dir"
   nsmbtool reference sync
   ncpatcher build --variant "$variant" --rom "$rom"
-  note "NCPatcher returned success. Inspect build/nds/rom_\${variant}.nds locally."
+  note "NCPatcher returned success. Inspect build/nds/rom_${variant}.nds locally."
 else
   note "Preflight complete. No compilation started; use --build to compile."
 fi
