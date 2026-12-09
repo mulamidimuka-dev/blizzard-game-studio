@@ -7,12 +7,6 @@ constexpr std::uint8_t Magic[4] = {'B', 'G', 'S', '4'};
 constexpr std::size_t HeaderSize = 8;
 constexpr std::size_t ChecksumSize = 4;
 
-void writeU16(std::uint8_t* out, std::uint16_t value)
-{
-    out[0] = static_cast<std::uint8_t>(value);
-    out[1] = static_cast<std::uint8_t>(value >> 8);
-}
-
 void writeU32(std::uint8_t* out, std::uint32_t value)
 {
     out[0] = static_cast<std::uint8_t>(value);
