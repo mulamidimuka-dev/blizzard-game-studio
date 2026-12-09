@@ -34,6 +34,13 @@ python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-re
 ```
 
 
+Inspect the raw signature bytes and size metadata of a verified overlay without extracting it:
+```bash
+python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-reference --inspect-overlay-id 10
+```
+
+This reports the first/last 16 bytes, file size, RAM size and BSS size. It does not classify compression or decompress the data.
+
 Extract a verified ARM9 overlay as raw bytes (replace the overlay ID and output path after the inspector identifies the target overlay):
 ```bash
 python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-reference --extract-overlay-id 10 --overlay-output /absolute/output/overlay_0010.raw
