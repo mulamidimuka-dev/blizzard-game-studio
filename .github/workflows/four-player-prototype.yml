@@ -114,5 +114,10 @@ jobs:
       - name: Test local NDS image inspector
         run: python3 tests/test-nds-inspector.py
 
+      - name: Validate hook investigation manifest
+        run: |
+          python3 scripts/validate-hook-manifest.py
+          python3 tests/test-hook-manifest.py
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
