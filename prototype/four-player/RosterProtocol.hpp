@@ -29,6 +29,7 @@ bool encodeRosterAck(const PlayerRoster& roster,
 bool decodeRosterAck(const std::uint8_t* data,
                      std::size_t length,
                      const PlayerRoster& roster,
+                     std::uint8_t transportSenderAid,
                      std::uint8_t* outSenderAid);
 
 std::uint8_t expectedRosterAckMask(const PlayerRoster& roster);
