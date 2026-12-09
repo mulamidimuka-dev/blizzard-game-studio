@@ -36,10 +36,14 @@ SYMBOLS = (
     ("Game_getPlayer", 0x02020608, 0x60),
     ("Game_setPlayer", 0x02020618, 0x60),
     ("Game_resetPlayerState", 0x02020628, 0x80),
-    ("Actor_spawnActor", 0x020A0B64, 0xC0),
-    ("StageEntity_destroy", 0x02099884, 0x80),
-    # Player constructor/destructor symbols are in overlays, not assumed to
-    # reside in the main ARM9 binary. Overlay extraction is a separate task.
+)
+
+OVERLAY_SYMBOLS = (
+    ("Actor_spawnActor", 0x020A0B64, 0),
+    ("StageEntity_destroy", 0x02099884, 0),
+    ("Player_constructor", 0x021090DC, 10),
+    ("Player_destructor", 0x02109064, 10),
+    ("Player_deleting_destructor", 0x02108FE4, 10),
 )
 
 HEADER_SIZE = 0x200
@@ -282,14 +286,13 @@ def main() -> int:
     reference_match = hashes == EXPECTED
 
     overlays = inspect_arm9_overlays(rom, header)
-    overlay_symbols = {
-        "Player_constructor": 0x021090DC,
-        "Player_destructor": 0x02109064,
-        "Player_deleting_destructor": 0x02108FE4,
-    }
     overlay_candidates = {
-        name: find_overlay_for_address(overlays, address)
-        for name, address in overlay_symbols.items()
+        name: {
+            "address": address,
+            "expected_overlay_id_from_symbols9": expected_id,
+            "detected_overlay_id_from_rom": find_overlay_for_address(overlays, address),
+        }
+        for name, address, expected_id in OVERLAY_SYMBOLS
     }
     report = {
         "rom_identity": hashes,
