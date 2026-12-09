@@ -1,6 +1,6 @@
 # BUILD 018 — Player Roster Mapping Core & Host Unit Tests
 
-**Status:** standalone AID-to-slot roster utility implemented. Host-side compilation and tests are recorded separately. It is not yet linked into the upstream game module.
+**Status:** standalone AID-to-slot roster utility implemented. Host-side compilation and tests completed: 32 passed, 0 failed. It is not yet linked into the upstream game module.
 
 ## Files
 - `prototype/four-player/PlayerRoster.hpp`
@@ -38,7 +38,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -pedantic -Iprototype/four-player prototype
 /tmp/test-player-roster
 ```
 
-A passing host test proves only this isolated mapping utility. It does not prove Nintendo DS ABI compatibility, wireless transport correctness, game integration, ROM compilation or four-phone playability.
+Executed with GCC 14.2.0 using `-std=c++17 -Wall -Wextra -Werror -pedantic`: 32 passed, 0 failed. The FNV-1a checksum is non-cryptographic and detects accidental/stale data changes only; it is not authentication or tamper-proof security. A passing host test proves only this isolated mapping utility. It does not prove Nintendo DS ABI compatibility, wireless transport correctness, game integration, ROM compilation or four-phone playability.
 
 ## Next
 **BUILD 019 — Roster API Integration Plan & Protocol Serialization Tests.** Define the exact versioned wire packet, per-AID acknowledgement mask, checksum rules and safe integration points in the upstream lobby without changing the live two-player build yet.
