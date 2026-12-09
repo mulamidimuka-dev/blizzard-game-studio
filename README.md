@@ -5,10 +5,12 @@
 This repository tracks the NSMB Co-op upstream project as a pinned Git submodule at `vendor/nsmb-coop`.
 
 ### Project target
-- Intended mode: local wireless cooperative campaign.
+- Intended mode: **four separate Android phones**, each showing its own game screen and running its own game/emulator instance.
 - Desired player range: 1 to 4 players.
+- Local connection: same local Wi-Fi network or a compatible Wi-Fi Direct room; internet should not be required for the intended local mode.
+- Each participant must provide their own lawful game copy / dump where required by the emulator and project.
 - Important: the pinned upstream currently implements a 2-player campaign. Four-player campaign support is a separate engineering target and is not implemented or validated yet.
-- The current working assumption is one local-wireless game system per player, following the upstream architecture.
+- Android DS emulators now exist with local wireless multiplayer support, and WatermelonDS release notes report four-device sessions for Mario Kart DS. This does not prove that the NSMB Co-op modification works with four phones.
 
 ### Current status
 - Workspace documentation: committed.
@@ -16,6 +18,7 @@ This repository tracks the NSMB Co-op upstream project as a pinned Git submodule
 - Reproducible build guide: `docs/NSMB_COOP_BUILD_GUIDE.md`.
 - Build environment: not configured in this workspace.
 - ROM compilation: not performed.
+- Four-phone NSMB session: not tested.
 - Tested output: none.
 
 ### Get the source
