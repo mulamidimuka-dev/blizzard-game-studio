@@ -227,7 +227,7 @@ bool allRosterAcknowledgementsReceived(const PlayerRoster& roster,
         return false;
 
     const std::uint8_t expected = expectedRosterAckMask(roster);
-    return expected != 0 && (ackMask & expected) == expected;
+    return expected != 0 && ackMask == expected;
 }
 
 } // namespace Blizzard::Coop
