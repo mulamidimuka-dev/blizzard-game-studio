@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdio>
+#include <limits>
 #include <cstdlib>
 
 using namespace Blizzard::Coop;
@@ -132,7 +133,7 @@ void testSignedBoundaries()
     CampaignSave source{};
     source.playerCount = 4;
     source.players[0] = {
-        INT32_MIN, INT32_MAX, INT32_MIN, INT32_MAX, 0, 1, 2
+        std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max(), INT32_MIN, INT32_MAX, 0, 1, 2
     };
     source.players[1] = {
         INT32_MAX, INT32_MIN, INT32_MAX, INT32_MIN, 1, 2, 3
