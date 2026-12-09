@@ -94,5 +94,22 @@ jobs:
             -o /tmp/test-campaign-save
           /tmp/test-campaign-save
 
+      - name: Compile and test the unified four-player runtime facade
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            -Iprototype/four-player \
+            prototype/four-player/PlayerRoster.cpp \
+            prototype/four-player/RosterProtocol.cpp \
+            prototype/four-player/LobbySession.cpp \
+            prototype/four-player/PlayerSlotRegistry.cpp \
+            prototype/four-player/InputRouter.cpp \
+            prototype/four-player/ActorPlayerFilter.cpp \
+            prototype/four-player/CameraViewBinding.cpp \
+            prototype/four-player/CampaignSave.cpp \
+            prototype/four-player/FourPlayerRuntime.cpp \
+            tests/test-four-player-runtime.cpp \
+            -o /tmp/test-four-player-runtime
+          /tmp/test-four-player-runtime
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
