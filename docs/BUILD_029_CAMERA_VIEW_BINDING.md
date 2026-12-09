@@ -1,6 +1,6 @@
 # BUILD 029 — Per-Phone Local Camera/View Ownership
 
-**Status:** local camera binding helper implemented as a standalone prototype. No engine camera arrays or render hooks modified.
+**Status:** local camera binding helper implemented and GitHub Actions verified: 21 passed, 0 failed (run `48312986737`). No engine camera arrays or render hooks modified.
 
 ## Added files
 - `prototype/four-player/CameraViewBinding.hpp`
