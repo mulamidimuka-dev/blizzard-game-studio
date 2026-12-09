@@ -1,6 +1,6 @@
 # BUILD 030 — Four-Player Campaign Save Extension
 
-**Status:** standalone versioned four-slot save extension implemented. It does not write into the original DS save file or change the vanilla save format.
+**Status:** standalone versioned four-slot save extension implemented and GitHub Actions verified: 16 passed, 0 failed (run `48312986737`). It does not write into the original DS save file or change the vanilla save format.
 
 ## Added files
 - `prototype/four-player/CampaignSave.hpp`
