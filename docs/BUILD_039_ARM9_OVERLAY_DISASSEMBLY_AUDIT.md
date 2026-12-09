@@ -19,7 +19,7 @@
 Overlay input must already be a valid decompressed or uncompressed image. The helper does not decide compression format and must not be pointed at a raw compressed overlay.
 
 ## CI evidence
-GitHub Actions run `48317295853` passed all 16 NDS inspector tests. The full prototype workflow passed with **273 assertions, 0 failures**. Workspace run `48317295952` also passed.
+GitHub Actions run `48317632071` passed all 18 NDS inspector tests. The full prototype workflow passed with **275 assertions, 0 failures**. Workspace run `48317632054` also passed.
 
 ## Remaining limits
 - No actual `arm-none-eabi-objdump` binary was run against game instructions in CI; tests mock subprocess output and validate command construction.
