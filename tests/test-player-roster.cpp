@@ -119,7 +119,14 @@ void testDisconnectAndRebind()
 
     check(ok, "disconnect fixture initialized");
     check(!disconnectClient(&roster, 3), "host disconnect cannot preserve active roster");
+    const std::uint32_t beforeDisconnectGeneration = roster.generation;
+    const std::uint32_t beforeDisconnectChecksum = roster.checksum;
     check(disconnectClient(&roster, 1), "client disconnect marks its slot reserved");
+    check(roster.generation == beforeDisconnectGeneration + 1,
+          "membership change advances roster generation");
+    check(!isRosterMessageCurrent(roster, beforeDisconnectGeneration,
+                                  beforeDisconnectChecksum),
+          "pre-disconnect roster message becomes stale");
     check(validateRoster(roster), "roster remains valid after disconnect");
     check(connectedPlayerCount(roster) == 2, "connected count excludes disconnected slot");
 
@@ -131,6 +138,13 @@ void testDisconnectAndRebind()
     check(validateRoster(roster), "roster validates after rebind");
     check(findSlotForAid(roster, 1, &slot) && slot == 1, "rebound AID maps to original slot");
     check(!rebindDisconnectedSlot(&roster, 0, 1), "host slot cannot be rebound as a client");
+
+    PlayerRoster exhausted{};
+    initializeRoster(&exhausted, 0xFFFFFFFFu, 0, 0);
+    check(!assignClient(&exhausted, 1, 1),
+          "generation overflow prevents unsafe membership change");
+    check(validateRoster(exhausted) && exhausted.playerCount == 1,
+          "overflow rejection leaves roster unchanged");
 }
 
 void testCorruptionDetection()
