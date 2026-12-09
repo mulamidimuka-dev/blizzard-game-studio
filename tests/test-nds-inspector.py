@@ -217,7 +217,7 @@ class NdsInspectorTests(unittest.TestCase):
             self.assertTrue(any("-M" in call and "force-thumb" in call for call in calls))
             self.assertTrue(any("--adjust-vma=0x2000000" in call for call in calls))
             self.assertTrue(any("--start-address=0x2010bb0" in call for call in calls))
-            self.assertTrue((output_dir / "PacketBuffer_create.arm.txt").is_file())
+            self.assertTrue((output_dir / "arm9_PacketBuffer_create.arm.txt").is_file())
 
     def test_disassembly_requires_objdump(self):
         from unittest.mock import patch
@@ -236,6 +236,62 @@ class NdsInspectorTests(unittest.TestCase):
                         output_dir,
                         "arm-none-eabi-objdump",
                     )
+
+
+    def test_overlay_disassembly_uses_overlay_load_address(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "overlay10.dec"
+            binary.write_bytes(bytes(0x10000))
+            output_dir = root / "overlay-disassembly"
+            output_dir.mkdir()
+            calls = []
+
+            def fake_run(command, check, capture_output, text):
+                calls.append(command)
+                return SimpleNamespace(returncode=0, stdout="synthetic overlay disassembly", stderr="")
+
+            overlay = {
+                "overlay_id": 10,
+                "ram_address": 0x02100000,
+                "ram_size": 0x10000,
+            }
+            with patch.object(MODULE.shutil, "which", return_value="/usr/bin/arm-none-eabi-objdump"), \
+                 patch.object(MODULE.subprocess, "run", side_effect=fake_run):
+                outputs = MODULE.disassemble_overlay(
+                    binary, overlay, output_dir, "arm-none-eabi-objdump"
+                )
+
+            self.assertEqual(len(outputs), 6)
+            self.assertTrue(any("--adjust-vma=0x2100000" in call for call in calls))
+            self.assertTrue(any("--start-address=0x21090dc" in call for call in calls))
+            self.assertTrue((output_dir / "overlay10_Player_constructor.arm.txt").is_file())
+
+    def test_overlay_disassembly_rejects_wrong_size_and_unknown_id(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / "overlay.bin"
+            binary.write_bytes(bytes(0x100))
+            output_dir = root / "disassembly"
+            output_dir.mkdir()
+            with self.assertRaises(ValueError):
+                MODULE.disassemble_overlay(
+                    binary,
+                    {"overlay_id": 10, "ram_address": 0x02100000, "ram_size": 0x200},
+                    output_dir,
+                    "arm-none-eabi-objdump",
+                )
+            binary.write_bytes(bytes(0x200))
+            with self.assertRaises(ValueError):
+                MODULE.disassemble_overlay(
+                    binary,
+                    {"overlay_id": 99, "ram_address": 0x02100000, "ram_size": 0x200},
+                    output_dir,
+                    "arm-none-eabi-objdump",
+                )
 
     def test_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
