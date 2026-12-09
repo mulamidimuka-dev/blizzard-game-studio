@@ -1,0 +1,3 @@
+[submodule "vendor/nsmb-coop"]
+	path = vendor/nsmb-coop
+	url = https://github.com/ShaneDoyle/nsmb-coop
