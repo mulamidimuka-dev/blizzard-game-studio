@@ -191,6 +191,9 @@ bool assignClient(PlayerRoster* roster,
         if (entry.state != RosterState::Empty)
             continue;
 
+        if (roster->generation == 0xFFFFFFFFu)
+            return false;
+        ++roster->generation;
         entry.aid = aid;
         entry.slot = slot;
         entry.characterId = characterId;
@@ -211,6 +214,9 @@ bool disconnectClient(PlayerRoster* roster, std::uint8_t aid)
     for (std::uint8_t slot = 1; slot < MaxPlayers; ++slot) {
         PlayerRosterEntry& entry = roster->entries[slot];
         if (entry.state == RosterState::Connected && entry.aid == aid) {
+            if (roster->generation == 0xFFFFFFFFu)
+                return false;
+            ++roster->generation;
             entry.aid = InvalidAid;
             entry.state = RosterState::Disconnected;
             refreshChecksum(*roster);
@@ -234,6 +240,9 @@ bool rebindDisconnectedSlot(PlayerRoster* roster,
     if (entry.state != RosterState::Disconnected)
         return false;
 
+    if (roster->generation == 0xFFFFFFFFu)
+        return false;
+    ++roster->generation;
     entry.aid = newAid;
     entry.state = RosterState::Connected;
     refreshChecksum(*roster);
