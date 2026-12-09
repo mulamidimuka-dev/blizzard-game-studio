@@ -74,5 +74,15 @@ jobs:
             -o /tmp/test-actor-player-filter
           /tmp/test-actor-player-filter
 
+      - name: Compile and test per-phone camera view binding
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            -Iprototype/four-player \
+            prototype/four-player/PlayerRoster.cpp \
+            prototype/four-player/CameraViewBinding.cpp \
+            tests/test-camera-view-binding.cpp \
+            -o /tmp/test-camera-view-binding
+          /tmp/test-camera-view-binding
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
