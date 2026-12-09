@@ -160,6 +160,7 @@ bool encodeRosterAck(const PlayerRoster& roster,
 bool decodeRosterAck(const std::uint8_t* data,
                      std::size_t length,
                      const PlayerRoster& roster,
+                     std::uint8_t transportSenderAid,
                      std::uint8_t* outSenderAid)
 {
     if (outSenderAid == nullptr || !validateRoster(roster) ||
@@ -172,7 +173,8 @@ bool decodeRosterAck(const std::uint8_t* data,
     const std::uint8_t senderAid = payload[8];
 
     std::uint8_t slot = InvalidAid;
-    if (!isRosterMessageCurrent(roster, generation, checksum) ||
+    if (senderAid != transportSenderAid ||
+        !isRosterMessageCurrent(roster, generation, checksum) ||
         !findSlotForAid(roster, senderAid, &slot))
         return false;
 
