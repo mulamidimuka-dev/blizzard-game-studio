@@ -177,9 +177,10 @@ def find_repo_root(start: Path) -> Path | None:
 
 
 def require_outside_repo(path: Path, repo_root: Path | None) -> Path:
-    resolved = path.expanduser().resolve()
-    if not resolved.is_absolute():
+    expanded = path.expanduser()
+    if not expanded.is_absolute():
         raise ValueError("Output paths must be absolute.")
+    resolved = expanded.resolve()
     if repo_root is not None:
         try:
             resolved.relative_to(repo_root)
@@ -250,9 +251,12 @@ def main() -> int:
     parser.add_argument("--json", help="Optional absolute metadata JSON path outside the Git worktree.")
     args = parser.parse_args()
 
-    rom = Path(args.rom).expanduser().resolve()
-    if not rom.is_absolute() or not rom.is_file():
-        parser.error("--rom must name an existing absolute file.")
+    raw_rom = Path(args.rom).expanduser()
+    if not raw_rom.is_absolute():
+        parser.error("--rom must be an absolute path.")
+    rom = raw_rom.resolve()
+    if not rom.is_file():
+        parser.error("--rom must name an existing file.")
 
     repo_root = find_repo_root(Path(__file__).resolve().parent)
     rom = require_outside_repo(rom, repo_root)
