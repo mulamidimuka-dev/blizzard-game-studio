@@ -194,7 +194,10 @@ def main() -> int:
     if not rom.is_absolute() or not rom.is_file():
         parser.error("--rom must name an existing absolute file.")
 
-    repo_root = find_repo_root(Path.cwd().resolve())
+    repo_root = find_repo_root(Path(__file__).resolve().parent)
+    rom = require_outside_repo(rom, repo_root)
+    if not rom.is_file():
+        parser.error('--rom must name an existing file outside the Git worktree.')
     hashes = hash_file(rom)
     header = inspect_header(rom)
     reference_match = hashes == EXPECTED
@@ -231,6 +234,8 @@ def main() -> int:
 
     if args.json:
         json_path = require_outside_repo(Path(args.json), repo_root)
+        if json_path == rom or (extracted is not None and json_path == extracted):
+            raise ValueError("JSON output path must not overwrite the ROM or extracted ARM9 binary.")
         json_path.parent.mkdir(parents=True, exist_ok=True)
         json_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
