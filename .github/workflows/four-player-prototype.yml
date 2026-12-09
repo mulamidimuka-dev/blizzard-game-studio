@@ -34,5 +34,16 @@ jobs:
             -o /tmp/test-roster-protocol
           /tmp/test-roster-protocol
 
+      - name: Compile and test the four-console lobby simulator
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+            -Iprototype/four-player \
+            prototype/four-player/PlayerRoster.cpp \
+            prototype/four-player/RosterProtocol.cpp \
+            prototype/four-player/LobbySession.cpp \
+            tests/test-lobby-session.cpp \
+            -o /tmp/test-lobby-session
+          /tmp/test-lobby-session
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
