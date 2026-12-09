@@ -208,6 +208,23 @@ def extract_arm9(rom: Path, info: dict[str, int], output: Path) -> Path:
     return output
 
 
+def inspect_overlay_blob(rom: Path, overlay: dict[str, int]) -> dict[str, str | int]:
+    with rom.open("rb") as stream:
+        stream.seek(overlay["file_offset"])
+        head = stream.read(min(16, overlay["file_size"]))
+        stream.seek(overlay["file_offset"] + max(0, overlay["file_size"] - 16))
+        tail = stream.read(min(16, overlay["file_size"]))
+    return {
+        "overlay_id": overlay["overlay_id"],
+        "file_id": overlay["file_id"],
+        "file_size": overlay["file_size"],
+        "ram_size": overlay["ram_size"],
+        "bss_size": overlay["bss_size"],
+        "head_hex": head.hex(),
+        "tail_hex": tail.hex(),
+    }
+
+
 def extract_overlay(rom: Path, overlay: dict[str, int], output: Path) -> Path:
     with rom.open("rb") as source, output.open("xb") as target:
         source.seek(overlay["file_offset"])
@@ -264,6 +281,7 @@ def main() -> int:
                         help="Require the upstream-documented USA image size and hashes.")
     parser.add_argument("--extract-arm9", help="Absolute output path outside the Git worktree.")
     parser.add_argument("--disassemble-dir", help="Absolute output directory outside the Git worktree.")
+    parser.add_argument("--inspect-overlay-id", type=int, help="Print raw header/trailer metadata for this ARM9 overlay.")
     parser.add_argument("--extract-overlay-id", type=int, help="Extract this ARM9 overlay as raw bytes.")
     parser.add_argument("--overlay-output", help="Absolute raw overlay output path outside the Git worktree.")
     parser.add_argument("--objdump", default="arm-none-eabi-objdump")
@@ -307,11 +325,20 @@ def main() -> int:
     if args.verify_reference and not reference_match:
         raise ValueError("ROM does not match the upstream-documented clean USA image.")
 
-    if args.extract_arm9 or args.disassemble_dir or args.extract_overlay_id is not None:
+    if (args.extract_arm9 or args.disassemble_dir or
+            args.extract_overlay_id is not None or args.inspect_overlay_id is not None):
         if not args.verify_reference or not reference_match:
             raise ValueError("ARM9/overlay extraction and disassembly require --verify-reference to pass.")
     if args.disassemble_dir and not args.extract_arm9:
         raise ValueError("--disassemble-dir requires --extract-arm9.")
+    if args.inspect_overlay_id is not None:
+        overlay = next((item for item in overlays
+                        if item["overlay_id"] == args.inspect_overlay_id), None)
+        if overlay is None:
+            raise ValueError(f"ARM9 overlay ID {args.inspect_overlay_id} was not found.")
+        print(json.dumps({"overlay_raw_metadata": inspect_overlay_blob(rom, overlay)},
+                         indent=2, sort_keys=True))
+
     if args.extract_overlay_id is not None and not args.overlay_output:
         raise ValueError("--extract-overlay-id requires --overlay-output.")
     if args.overlay_output and args.extract_overlay_id is None:
