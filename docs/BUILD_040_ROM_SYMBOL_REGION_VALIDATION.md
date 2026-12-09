@@ -27,7 +27,7 @@ python3 scripts/inspect-nds-rom.py --rom /absolute/path/to/clean.nds --verify-re
 - Missing overlay 10 is reported as unmapped.
 - Too-small main ARM9 range produces mismatches.
 
-These tests validate range logic only. They do not verify bytes, function boundaries, instruction mode, hook prologues or actual overlay decompression.
+These tests validate range logic only. The 18-test NDS inspector suite passed in GitHub Actions run `48317632071`. The complete prototype suite reached 275 passing assertions with zero failures. They do not verify bytes, function boundaries, instruction mode, hook prologues or actual overlay decompression.
 
 ## Next
 **BUILD 041 — Hook Site Original-Byte Manifest.** Define a machine-readable manifest of exact symbol names, addresses, expected regions and required instruction windows. Populate original bytes only from a checksum-verified local ROM and reject all unknown or mismatched sites.
