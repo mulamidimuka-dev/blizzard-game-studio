@@ -14,6 +14,7 @@
 - Duplicate and out-of-range AIDs are rejected.
 - Lookups translate only connected AIDs and slots.
 - Disconnected client slots are retained rather than silently renumbered.
+- Every membership change advances the roster generation; generation overflow rejects the change without mutation.
 - Rebinding a disconnected slot is an explicit host-authorized operation; authentication remains the caller's responsibility.
 - A deterministic FNV-1a checksum is computed over explicit fields in a defined little-endian order, not raw struct memory.
 - Stale generation/checksum messages and tampered roster fields are rejected.
