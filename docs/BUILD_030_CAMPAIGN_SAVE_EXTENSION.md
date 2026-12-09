@@ -11,9 +11,9 @@
 - Magic: `BGS4`.
 - Version: 1.
 - Player count: 1–4.
-- Four fixed records, each 14 bytes: lives, score, coins, star coins, character ID, powerup and inventory powerup.
+- Four fixed records, each 19 bytes: 32-bit lives, score, coins and star-coin counters, plus 8-bit character ID, powerup and inventory powerup.
 - Explicit little-endian serialization.
-- Total blob size: 68 bytes.
+- Total blob size: 88 bytes.
 - FNV-1a checksum detects accidental corruption; it is not cryptographic authentication.
 
 ## Compatibility strategy
