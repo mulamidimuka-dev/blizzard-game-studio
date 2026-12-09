@@ -167,6 +167,27 @@ class NdsInspectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.decompress_nitro_lz77(b"\x10\x05\x00\x00\x00ABCDE", 16, 6)
 
+
+    def test_overlay_decompression_requires_exact_ram_size(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rom = Path(directory) / "compressed-overlay.nds"
+            stream = b"\\x10\\x09\\x00\\x00\\x10ABC\\x30\\x02"
+            rom.write_bytes(b"prefix" + stream)
+            overlay = {
+                "overlay_id": 10,
+                "file_offset": 6,
+                "file_size": len(stream),
+                "ram_size": 9,
+                "bss_size": 0,
+            }
+            self.assertEqual(
+                MODULE.decompress_overlay_blob(rom, overlay, 1024),
+                b"ABCABCABC"
+            )
+            overlay["ram_size"] = 10
+            with self.assertRaises(ValueError):
+                MODULE.decompress_overlay_blob(rom, overlay, 1024)
+
     def test_hashing(self):
         with tempfile.TemporaryDirectory() as directory:
             rom = self.make_fixture(Path(directory) / "hash.nds")
