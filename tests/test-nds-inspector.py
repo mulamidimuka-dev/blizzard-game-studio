@@ -171,7 +171,7 @@ class NdsInspectorTests(unittest.TestCase):
     def test_overlay_decompression_requires_exact_ram_size(self):
         with tempfile.TemporaryDirectory() as directory:
             rom = Path(directory) / "compressed-overlay.nds"
-            stream = b"\\x10\\x09\\x00\\x00\\x10ABC\\x30\\x02"
+            stream = b"\x10\x09\x00\x00\x10ABC\x30\x02"
             rom.write_bytes(b"prefix" + stream)
             overlay = {
                 "overlay_id": 10,
