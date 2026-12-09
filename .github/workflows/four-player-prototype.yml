@@ -119,5 +119,10 @@ jobs:
           python3 scripts/validate-hook-manifest.py
           python3 tests/test-hook-manifest.py
 
+      - name: Validate pending hook safety review template
+        run: |
+          python3 scripts/validate-hook-review.py
+          python3 tests/test-hook-review.py
+
       - name: Test local build preflight rejection paths
         run: bash tests/test-preflight-build.sh
