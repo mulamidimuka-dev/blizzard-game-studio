@@ -15,6 +15,12 @@ void writeU32(std::uint8_t* out, std::uint32_t value)
     out[3] = static_cast<std::uint8_t>(value >> 24);
 }
 
+void writeU16(std::uint8_t* out, std::uint16_t value)
+{
+    out[0] = static_cast<std::uint8_t>(value);
+    out[1] = static_cast<std::uint8_t>(value >> 8);
+}
+
 std::uint16_t readU16(const std::uint8_t* in)
 {
     return static_cast<std::uint16_t>(in[0]) |
