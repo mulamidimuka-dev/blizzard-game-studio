@@ -1,0 +1,25 @@
+name: NSMB Workspace Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workspace-check:
+    name: Verify workspace and upstream pin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and pinned submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Check workspace structure and upstream revision
+        shell: bash
+        run: bash tools/check-upstream.sh
