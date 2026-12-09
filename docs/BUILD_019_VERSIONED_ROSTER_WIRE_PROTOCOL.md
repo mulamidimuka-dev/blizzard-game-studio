@@ -1,6 +1,6 @@
 # BUILD 019 — Versioned Roster Wire Protocol & ACK Tests
 
-**Status:** versioned roster/ACK serializer implemented in the standalone prototype. Host tests are added; execution result is pending.
+**Status:** versioned roster/ACK serializer implemented in the standalone prototype. GitHub Actions compiled and tested it successfully: 22 passed, 0 failed. CI run `48309883664`.
 
 ## Added files
 - `prototype/four-player/RosterProtocol.hpp`
