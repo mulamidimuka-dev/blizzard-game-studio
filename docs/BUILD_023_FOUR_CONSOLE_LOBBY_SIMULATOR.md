@@ -1,6 +1,6 @@
 # BUILD 023 — Four-Console Lobby State-Machine Simulator
 
-**Status:** host-side lobby simulator implemented. It composes the roster core and wire protocol but does not connect to the DS wireless stack.
+**Status:** host-side lobby simulator implemented and GitHub Actions verified: 26 passed, 0 failed. It composes the roster core and wire protocol but does not connect to the DS wireless stack.
 
 ## Added files
 - `prototype/four-player/LobbySession.hpp`
