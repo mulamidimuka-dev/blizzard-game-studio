@@ -4,6 +4,12 @@
 
 This repository tracks the NSMB Co-op upstream project as a pinned Git submodule at `vendor/nsmb-coop`.
 
+### Project target
+- Intended mode: local wireless cooperative campaign.
+- Desired player range: 1 to 4 players.
+- Important: the pinned upstream currently implements a 2-player campaign. Four-player campaign support is a separate engineering target and is not implemented or validated yet.
+- The current working assumption is one local-wireless game system per player, following the upstream architecture.
+
 ### Current status
 - Workspace documentation: committed.
 - Upstream source reference: pinned to `92b1a14d396ecfe900727b129a1bfcdb9b4e8fa5` through a Git submodule.
