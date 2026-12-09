@@ -1,6 +1,6 @@
 # BUILD 037 — Bounded Nitro LZ77 Decoder & Overlay Compression Gate
 
-**Status:** a standalone decoder for the documented 0x10 Nitro LZ77 stream format has been added to the local inspector and covered by synthetic tests. No extracted game overlay has been decompressed.
+**Status:** a standalone decoder for the 0x10 Nitro LZ77 stream format has been added to the local inspector and verified in GitHub Actions run `48316277722`. Eleven NDS inspector tests passed. No extracted game overlay has been decompressed.
 
 ## Decoder behavior
 `decompress_nitro_lz77()`:
