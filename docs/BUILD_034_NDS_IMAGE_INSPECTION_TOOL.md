@@ -1,6 +1,6 @@
 # BUILD 034 — Exact NDS Image Inspection & ARM9 Extraction Tool
 
-**Status:** local inspection utility and synthetic-header tests added. It has not been run against a real ROM in this workspace.
+**Status:** local inspection utility added; all five synthetic-header tests passed in GitHub Actions run `48313994139`. It has not been run against a real ROM in this workspace.
 
 ## Added files
 - `scripts/inspect-nds-rom.py`
