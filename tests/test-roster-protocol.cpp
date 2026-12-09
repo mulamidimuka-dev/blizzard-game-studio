@@ -78,7 +78,7 @@ void testWireCorruption()
           "wrong message type rejected");
 
     damaged = bytes;
-    damaged[HeaderSize] ^= 0x40;
+    damaged[8] ^= 0x40;
     check(!decodeRosterMessage(damaged.data(), damaged.size(), 1, &decoded),
           "tampered roster payload rejected by checksum");
 }
