@@ -131,6 +131,9 @@ class NdsInspectorTests(unittest.TestCase):
             rom.write_bytes(data)
             header = MODULE.inspect_header(rom)
             overlay = MODULE.inspect_arm9_overlays(rom, header)[0]
+            raw_metadata = MODULE.inspect_overlay_blob(rom, overlay)
+            self.assertEqual(raw_metadata["head_hex"], "10030000" + "00" * 12)
+            self.assertEqual(len(raw_metadata["tail_hex"]), 32)
             output = root / "overlay_0010.raw"
             MODULE.extract_overlay(rom, overlay, output)
             self.assertEqual(output.read_bytes(), bytes(data[0xA000:0xA100]))
