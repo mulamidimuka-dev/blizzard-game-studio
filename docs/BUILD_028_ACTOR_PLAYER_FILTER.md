@@ -1,6 +1,6 @@
 # BUILD 028 — Four-Slot Collision Identity & Actor Ownership Prototype
 
-**Status:** four-bit player-slot masks and a sidecar actor/player filter are implemented. No vanilla `StageEntity` layout or collision routine has been modified.
+**Status:** four-bit player-slot masks and a sidecar actor/player filter are implemented and GitHub Actions verified: 30 passed, 0 failed (run `48312179154`). No vanilla `StageEntity` layout or collision routine has been modified.
 
 ## Added files
 - `prototype/four-player/ActorPlayerFilter.hpp`
