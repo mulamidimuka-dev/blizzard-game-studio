@@ -21,6 +21,20 @@ class HookManifestTests(unittest.TestCase):
         self.assertEqual(MODULE.validate_manifest(self.data), [])
         self.assertEqual(len(self.data["symbols"]), 21)
 
+
+    def test_manifest_matches_inspector_symbol_table(self):
+        self.assertEqual(MODULE.validate_manifest(self.data), [])
+
+    def test_wrong_reference_address_rejected(self):
+        self.data["symbols"][0]["address"] = "0x02000000"
+        self.assertTrue(any("pinned inspector symbol table" in e
+                            for e in MODULE.validate_manifest(self.data)))
+
+    def test_missing_pinned_symbol_rejected(self):
+        self.data["symbols"].pop()
+        self.assertTrue(any("missing pinned symbols" in e
+                            for e in MODULE.validate_manifest(self.data)))
+
     def test_duplicate_symbol_rejected(self):
         self.data["symbols"][1]["name"] = self.data["symbols"][0]["name"]
         self.assertTrue(any("duplicate symbol name" in e
