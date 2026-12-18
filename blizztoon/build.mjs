@@ -4,6 +4,8 @@ await copyFile('index.html','www/index.html');
 await copyFile('enhancements.js','www/enhancements.js');
 await copyFile('theme.js','www/theme.js');
 await copyFile('reader-plus.js','www/reader-plus.js');
+await copyFile('profile.js','www/profile.js');
+await copyFile('manual.html','www/manual.html');
 await copyFile('blizztoon-logo.svg','www/blizztoon-logo.svg');
 await copyFile('manifest.webmanifest','www/manifest.webmanifest');
 await copyFile('sw.js','www/sw.js');
