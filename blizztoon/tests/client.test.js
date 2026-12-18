@@ -8,7 +8,7 @@ test("all inline browser scripts in index.html parse", async () => {
     .map(match => match[1].trim()).filter(Boolean);
   assert.ok(scripts.length >= 1, "expected inline application scripts");
   for (const [index, source] of scripts.entries()) {
-    assert.doesNotThrow(() => new Function(source), \`inline script \${index + 1} should parse\`);
+    assert.doesNotThrow(() => new Function(source), "inline script " + (index + 1) + " should parse");
   }
 });
 
