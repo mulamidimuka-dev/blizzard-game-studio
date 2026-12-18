@@ -4,17 +4,17 @@ import { readFile } from "node:fs/promises";
 
 test("all inline browser scripts in index.html parse", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1].trim()).filter(Boolean);
   assert.ok(scripts.length >= 1, "expected inline application scripts");
   for (const [index, source] of scripts.entries()) {
-    assert.doesNotThrow(() => new Function(source), `inline script ${index + 1} should parse`);
+    assert.doesNotThrow(() => new Function(source), \`inline script \${index + 1} should parse\`);
   }
 });
 
 test("offline artwork and complete backup controls are present", async () => {
   const source = await readFile(new URL("../enhancements.js", import.meta.url), "utf8");
-  assert.match(source, /indexedDB\\.open/);
+  assert.match(source, /indexedDB\.open/);
   assert.match(source, /BLIZZTOON_BACKUP_V2/);
   assert.match(source, /data-art/);
   assert.match(source, /data-remove-art/);
