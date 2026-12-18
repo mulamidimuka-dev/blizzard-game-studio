@@ -9,4 +9,4 @@ await copyFile('manual.html','www/manual.html');
 await copyFile('blizztoon-logo.svg','www/blizztoon-logo.svg');
 await copyFile('manifest.webmanifest','www/manifest.webmanifest');
 await copyFile('sw.js','www/sw.js');
-console.log('BLIZZTOON web bundle ready.');
+// Bundles the profile-first settings and offline 30-chapter manual for the Android shell.\nconsole.log('BLIZZTOON web bundle ready.');
