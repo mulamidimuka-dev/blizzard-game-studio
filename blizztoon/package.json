@@ -5,7 +5,7 @@
   "description": "BLIZZTOON mobile-first manhwa reader and AI studio shell",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --check enhancements.js && node --check theme.js && node --check reader-plus.js && node --test"
+    "test": "node --check enhancements.js && node --check theme.js && node --check reader-plus.js && node --check profile.js && node --test"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
