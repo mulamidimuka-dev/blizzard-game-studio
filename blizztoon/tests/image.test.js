@@ -41,3 +41,32 @@ test("image endpoint clearly reports missing provider configuration", async () =
     if(oldAiKey===undefined)delete process.env.BLIZZTOON_AI_API_KEY;else process.env.BLIZZTOON_AI_API_KEY=oldAiKey;
   }
 });
+
+test("Gemini image adapter uses the shared text key and returns inline image data", async () => {
+  const oldKey=process.env.BLIZZTOON_AI_API_KEY;
+  const oldImageKey=process.env.BLIZZTOON_IMAGE_API_KEY;
+  const oldProvider=process.env.BLIZZTOON_IMAGE_PROVIDER;
+  const oldFetch=globalThis.fetch;
+  process.env.BLIZZTOON_AI_API_KEY="test-key";
+  delete process.env.BLIZZTOON_IMAGE_API_KEY;
+  delete process.env.BLIZZTOON_IMAGE_PROVIDER;
+  let request;
+  globalThis.fetch=async (url,options)=>{
+    request={url,options};
+    return {ok:true,json:async()=>({output_image:{data:"aGVsbG8=",mime_type:"image/png"}})};
+  };
+  try {
+    const res=response();
+    await handler({method:"POST",body:{prompt:"A richly detailed original fantasy manhwa panel."}},res);
+    assert.equal(res.statusCode,200);
+    assert.match(res.body.image,/^data:image\/png;base64,/);
+    assert.equal(request.url,"https://generativelanguage.googleapis.com/v1beta/interactions");
+    assert.equal(request.options.headers["x-goog-api-key"],"test-key");
+    assert.equal(JSON.parse(request.options.body).model,"gemini-nano-banana-3");
+  } finally {
+    globalThis.fetch=oldFetch;
+    if(oldKey===undefined)delete process.env.BLIZZTOON_AI_API_KEY;else process.env.BLIZZTOON_AI_API_KEY=oldKey;
+    if(oldImageKey===undefined)delete process.env.BLIZZTOON_IMAGE_API_KEY;else process.env.BLIZZTOON_IMAGE_API_KEY=oldImageKey;
+    if(oldProvider===undefined)delete process.env.BLIZZTOON_IMAGE_PROVIDER;else process.env.BLIZZTOON_IMAGE_PROVIDER=oldProvider;
+  }
+});
