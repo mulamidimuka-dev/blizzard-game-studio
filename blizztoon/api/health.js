@@ -14,7 +14,9 @@ export default function handler(req, res) {
     status: "ok",
     service: "BLIZZTOON",
     storyConfigured: Boolean(process.env.BLIZZTOON_AI_API_KEY),
-    imageConfigured: Boolean(process.env.BLIZZTOON_IMAGE_API_KEY || process.env.BLIZZTOON_AI_API_KEY),
+    imageConfigured: Boolean(process.env.BLIZZTOON_IMAGE_API_KEY),
+    textProvider: process.env.BLIZZTOON_AI_PROVIDER || "gemini",
+    imageProviderConfigured: Boolean(process.env.BLIZZTOON_IMAGE_API_KEY),
     timestamp: new Date().toISOString()
   });
 }
