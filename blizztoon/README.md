@@ -12,7 +12,7 @@ Deploy this folder as a Vercel project. Configure:
 - `BLIZZTOON_AI_MODEL` (optional, defaults to gpt-4o-mini)
 - `BLIZZTOON_ALLOWED_ORIGIN` (optional CORS origin)
 
-The story endpoint is `/api/generate`. Image prompt preparation is `/api/image-prompt`; actual image rendering requires an image provider endpoint and credentials.
+The story endpoint is `/api/generate`. Image prompt preparation is `/api/image-prompt`; actual image rendering requires an image provider endpoint and credentials. The non-secret readiness endpoint `/api/health` reports whether story and image provider credentials are configured.
 
 ## Android
 The GitHub Actions workflow builds a debug APK and uploads it as a workflow artifact. A successful workflow is required before an APK is considered delivered.
@@ -33,7 +33,7 @@ Story generation is served by `/api/generate` and requires a server-side OpenAI-
 
 For story generation, configure `BLIZZTOON_AI_API_KEY`, with optional `BLIZZTOON_AI_BASE_URL` and `BLIZZTOON_AI_MODEL`.
 For image generation, configure `BLIZZTOON_IMAGE_API_KEY` (or reuse the story key when the provider account permits image generation), optional `BLIZZTOON_IMAGE_BASE_URL`, and optional `BLIZZTOON_IMAGE_MODEL`. The image adapter expects an OpenAI-compatible `/images/generations` endpoint that returns `data[0].b64_json` or a public HTTPS `data[0].url`.
-Deploy the `blizztoon` folder as the Vercel project root so the `api/` routes are available. In the Android app, enter the deployed HTTPS backend URL under **AI Studio → Connexion du moteur IA**. Keep all provider keys in server-side environment variables.
+Deploy the `blizztoon` folder as the Vercel project root so the `api/` routes are available. In the Android app, enter the deployed HTTPS backend URL under **Profil → Paramètres** and use **Tester la connexion** to check server reachability and provider readiness. Keep all provider keys in server-side environment variables.
 
 
 ## Offline chapter export
