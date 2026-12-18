@@ -1,0 +1,12 @@
+{
+  "name": "BLIZZTOON",
+  "short_name": "BLIZZTOON",
+  "description": "Studio de création et lecteur de manhwa",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090a12",
+  "theme_color": "#0b0b14"
+}
