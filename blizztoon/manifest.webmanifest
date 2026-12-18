@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090a12",
-  "theme_color": "#0b0b14",
+  "background_color": "#090d0b",
+  "theme_color": "#174d39",
   "icons": [
     {
       "src": "./blizztoon-logo.svg",
