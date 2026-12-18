@@ -12,6 +12,17 @@
   let activeProject = null;
   let drawToken = 0;
   const mediaKey = (project, chapter, panel) => [project, chapter, panel].join("::");
+  const apiBase = () => (localStorage.getItem("blizztoon.apiBaseUrl") || "").replace(/\/$/, "");
+  window.blizztoonApiUrl = path => apiBase() + path;
+  function installApiSettings() {
+    const studio = $("#studio .section");
+    if (!studio || $("#bt-api-settings")) return;
+    const panel = document.createElement("div");
+    panel.id = "bt-api-settings"; panel.className = "feature"; panel.style.marginTop = "16px";
+    panel.innerHTML = '<h2>Connexion du moteur IA</h2><p class="muted">Adresse HTTPS du serveur BLIZZTOON déployé. Laisse vide si le serveur est sur le même domaine.</p><label class="label">URL du backend</label><input class="field" id="bt-api-base" type="url" placeholder="https://ton-projet.vercel.app"><button id="bt-api-save" type="button">Enregistrer l’adresse</button><p class="muted" style="font-size:12px">Les clés API restent sur le serveur, jamais dans l’application Android.</p>';
+    studio.appendChild(panel); $("#bt-api-base").value = apiBase();
+    $("#bt-api-save").onclick = () => { const value=$("#bt-api-base").value.trim().replace(/\/$/,""); if(value && !/^https:\/\//i.test(value)){toast("Utilise une adresse HTTPS valide.");return;} localStorage.setItem("blizztoon.apiBaseUrl",value);toast("Adresse du moteur enregistrée."); };
+  }
   function db() {
     return new Promise((resolve, reject) => {
       if (!("indexedDB" in window)) return reject(new Error("Le stockage média hors ligne n’est pas disponible sur cet appareil."));
@@ -125,6 +136,12 @@
         if(blob){const url=URL.createObjectURL(blob);const holder=$("#bt-art-"+i);if(holder){holder.innerHTML='<img alt="Illustration de la case '+(i+1)+'" src="'+url+'" style="display:block;width:100%;height:auto;max-height:640px;object-fit:contain;border-radius:12px">';holder.dataset.objectUrl=url;}}
       }catch{}
     }
+    $("#readercontent").querySelectorAll("[data-generate-art]").forEach(btn=>btn.onclick=async()=>{
+      const index=Number(btn.dataset.generateArt),panel=panels[index];
+      const prompt=["Original premium full-colour Korean vertical manhwa illustration. Consistent original character designs. No lettering, no watermark.",panel.visualPrompt||panel.composition||panel.description||"",panel.shot||"",panel.narration||"",...(Array.isArray(panel.dialogue)?panel.dialogue.map(d=>d.speaker+": "+d.text):[])].filter(Boolean).join(" ");
+      btn.disabled=true;btn.textContent="Création…";
+      try{const response=await fetch(window.blizztoonApiUrl("/api/generate-image"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Service image indisponible.");let blob;if(data.image)blob=dataURLBlob(data.image);else if(data.imageUrl){const ir=await fetch(data.imageUrl);if(!ir.ok)throw new Error("Téléchargement de l’image impossible.");blob=await ir.blob();}else throw new Error("Aucune image reçue.");await mediaPut(keyFor(index),blob);toast("Illustration IA enregistrée.");drawReader(p);}catch(error){toast(error.message||"Génération impossible.");}finally{btn.disabled=false;btn.textContent="Générer avec IA";}
+    });
     $("#readercontent").querySelectorAll("[data-art]").forEach(input=>input.onchange=async e=>{
       const file=e.target.files?.[0];if(!file)return;
       if(!file.type.startsWith("image/")){toast("Choisis un fichier image.");return;}
@@ -135,5 +152,6 @@
   }
   const originalRender=window.render;
   window.render=function(){if(typeof originalRender==="function")originalRender();renderLibrary();};
+  installApiSettings();
   renderLibrary();
 })();
