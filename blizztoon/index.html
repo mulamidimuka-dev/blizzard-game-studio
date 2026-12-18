@@ -20,5 +20,54 @@ function openReader(id){let p=[...demo,...load()].find(x=>x.id===id);if(!p)retur
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#sample").onclick=()=>{$("#title").value="Les étoiles de Séoul";$("#genre").value="Romance";$("#tone").value="Tendre, drôle et mélancolique";$("#prompt").value="Deux lycéens qui ne se supportent pas découvrent qu'ils échangent anonymement des lettres depuis des mois. Ils vont apprendre à se connaître à travers leurs mots avant de se reconnaître dans la vraie vie."};
 $("#generate").onclick=()=>{let title=$("#title").value.trim()||"Nouvelle histoire";let genre=$("#genre").value;let prompt=$("#prompt").value.trim()||"Une histoire originale à développer.";let tone=$("#tone").value.trim()||"À définir";let p={id:"p"+Date.now(),title,genre,tone,prompt,synopsis:prompt,cast:[{name:"Protagoniste A",role:"Personnage principal à développer selon le brief."},{name:"Protagoniste B",role:"Personnage secondaire à développer selon le brief."}],chapter:"Chapitre 1 · Le commencement",panels:["Plan d'ouverture : présenter le lieu et l'atmosphère de l'histoire.","Entrée du personnage principal et premier élément déclencheur.","Fin de séquence : une question ouvre le chapitre suivant."]};let all=load();all.unshift(p);save(all);$("#result").innerHTML='<div class="feature" style="margin-top:20px"><div class="eyebrow">PROJECT CREATED · LOCAL DRAFT</div><h2>'+esc(title)+'</h2><p>'+esc(prompt)+'</p><h3>Story starter</h3><p class="muted">Genre : '+esc(genre)+' · Ton : '+esc(tone)+'</p><p><b>Personnages à développer :</b> '+p.cast.map(x=>esc(x.name)).join(" & ")+'</p><p><b>Chapitre 1 :</b> '+esc(p.chapter)+'</p><button class="primary" onclick="openReader(\''+p.id+'\')">Ouvrir l'aperçu</button></div>';render();toast("Projet enregistré sur cet appareil.")};
+
+/* BLIZZTOON STORY WORKBENCH */
+(function(){
+ const studio=$("#studio .section");
+ const controls=document.createElement("div");
+ controls.className="feature";
+ controls.innerHTML='<h2>Story Workbench</h2><p class="muted">Structure ton univers, ses personnages et ses chapitres. Les brouillons restent sur cet appareil.</p><div class="row"><button id="exportProject">Exporter mes projets JSON</button><button id="newChapter">Ajouter un chapitre</button></div><div id="workbenchStatus" class="muted" style="margin-top:10px;font-size:12px">Aucun projet sélectionné.</div>';
+ studio.appendChild(controls);
+ const oldGenerate=$("#generate");
+ oldGenerate.onclick=function(){
+  const title=$("#title").value.trim()||"Les Chroniques de Blizzard";
+  const genre=$("#genre").value;
+  const tone=$("#tone").value.trim()||"Émotionnel et immersif";
+  const brief=$("#prompt").value.trim()||"Un personnage découvre un secret qui bouleverse son quotidien.";
+  const words=brief.replace(/[.,!?;:]/g," ").split(/\s+/).filter(x=>x.length>4);
+  const names=["Ari","Noah","Mika","Sora","Eden","Yuri","Kael","Naya"];
+  const n1=names[(title.length+words.length)%names.length], n2=names[(title.length*3+words.length+2)%names.length];
+  const premise=brief.charAt(0).toUpperCase()+brief.slice(1);
+  const chapters=[
+   {title:"Le monde d'avant",summary:"Présentation du quotidien, du décor et du désir secret du protagoniste."},
+   {title:"Le point de rupture",summary:"Un événement inattendu fait basculer la situation et force un premier choix."},
+   {title:"Les liens invisibles",summary:"Les alliances se forment, les contradictions apparaissent et la confiance est mise à l'épreuve."},
+   {title:"La vérité derrière le voile",summary:"Un indice transforme la compréhension du conflit et révèle un coût inattendu."},
+   {title:"Le choix qui change tout",summary:"Le protagoniste agit en connaissance de cause et ouvre un nouvel arc narratif."}
+  ];
+  const project={id:"p"+Date.now(),title,genre,tone,prompt:brief,synopsis:premise,createdAt:new Date().toISOString(),
+   bible:{themes:[genre,"identité","choix","relations"],world:"Un univers original défini par le brief du créateur. Les règles, lieux et enjeux sont à enrichir au fil des chapitres.",narrativeVoice:tone,centralConflict:"Le désir du protagoniste entre en collision avec une vérité qu'il ne maîtrise pas encore."},
+   cast:[{id:"c1",name:n1,role:"Protagoniste",personality:"Curieux, déterminé, vulnérable face à l'inconnu.",goal:"Comprendre ce qui lui arrive et choisir sa propre voie.",arc:"De l'incertitude à une décision assumée."},{id:"c2",name:n2,role:"Personnage clé",personality:"Observateur, contradictoire et loyal à ses principes.",goal:"Protéger un secret tout en cherchant une issue.",arc:"Apprendre à faire confiance."}],
+   chapters:chapters.map((ch,i)=>({id:"ch"+(i+1),number:i+1,title:ch.title,summary:ch.summary,panels:[
+    {description:"Plan d'établissement : révéler le lieu, l'heure et l'atmosphère.",dialogue:"",shot:"Wide"},
+    {description:"Présenter "+n1+" dans une action quotidienne qui traduit son état d'esprit.",dialogue:n1+": Je pensais que cette journée serait ordinaire.",shot:"Medium"},
+    {description:"Un détail du décor annonce que quelque chose ne tourne pas rond.",dialogue:"",shot:"Detail"},
+    {description:"Entrée de "+n2+", avec une réaction qui suggère un passé commun.",dialogue:n2+": Tu n'aurais pas dû venir ici.",shot:"Close-up"},
+    {description:"Silence et réaction du protagoniste. Laisser respirer l'émotion.",dialogue:n1+": Alors, dis-moi ce que tu sais.",shot:"Close-up"},
+    {description:"Un élément nouveau recontextualise la scène.",dialogue:"",shot:"Reveal"},
+    {description:"Les deux personnages prennent position face au conflit.",dialogue:n2+": Après ça, rien ne sera plus pareil.",shot:"Two-shot"},
+    {description:"Image de fin de chapitre : une question visuelle pousse à poursuivre.",dialogue:"À suivre…",shot:"Cliffhanger"}
+   ]}))};
+  const all=load();all.unshift(project);save(all);render();
+  $("#result").innerHTML='<div class="feature" style="margin-top:18px"><div class="eyebrow">STORY BIBLE GENERATED · LOCAL MODE</div><h2>'+esc(title)+'</h2><p>'+esc(premise)+'</p><h3>Personnages principaux</h3>'+project.cast.map(x=>'<div class="mini" style="margin:7px 0"><b>'+esc(x.name)+' · '+esc(x.role)+'</b><span class="muted">'+esc(x.personality)+' Objectif : '+esc(x.goal)+'</span></div>').join("")+'<h3>Plan de saison</h3>'+chapters.map((x,i)=>'<p><b>Chapitre '+(i+1)+' : '+esc(x.title)+'</b><br><span class="muted">'+esc(x.summary)+'</span></p>').join("")+'<button class="primary" onclick="openReader(\''+project.id+'\')">Lire le chapitre 1</button></div>';
+  $("#workbenchStatus").textContent="Projet actif : "+title+" · "+project.cast.length+" personnages · "+project.chapters.length+" chapitres préparés.";
+  toast("Story bible et storyboard sauvegardés localement.");
+ };
+ $("#exportProject").onclick=()=>{const blob=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="blizztoon-projects.json";a.click();URL.revokeObjectURL(a.href);toast("Export JSON prêt.")};
+ $("#newChapter").onclick=()=>{let p=load();if(!p.length){toast("Crée d'abord un projet.");return}let active=p[0];let n=active.chapters.length+1;active.chapters.push({id:"ch"+n,number:n,title:"Nouveau chapitre "+n,summary:"Définis ici l'enjeu et le tournant du chapitre.",panels:[{description:"Ouverture de la scène.",dialogue:"",shot:"Wide"},{description:"Réaction du personnage.",dialogue:"À suivre…",shot:"Close-up"}]});save(p);$("#workbenchStatus").textContent="Chapitre "+n+" ajouté à "+active.title+".";toast("Chapitre ajouté.")};
+ const originalOpen=window.openReader;
+ window.openReader=function(id){let p=[...demo,...load()].find(x=>x.id===id);if(!p)return;go("reader");let ch=p.chapters?.[0];let panels=ch?.panels||p.panels.map((x,i)=>({description:x,dialogue:i===1?(p.cast?.[0]?.name||"Personnage")+": Je dois comprendre…":"",shot:"Scene"}));$("#readercontent").innerHTML='<div class="eyebrow">BLIZZTOON READER · '+esc(p.genre)+'</div><h1>'+esc(p.title)+'</h1><p class="muted">'+esc(p.synopsis)+'</p><h2>'+esc(ch?.title||p.chapter||"Aperçu")+'</h2><div class="chapter">'+panels.map((x,i)=>'<div class="panelart"><p><small class="eyebrow">PANEL '+(i+1)+' · '+esc(x.shot||"SCENE")+'</small><br>'+esc(x.description)+'</p></div>'+(x.dialogue?'<div class="bubble">'+esc(x.dialogue)+'</div>':"")).join("")+'</div><div class="notice">Lecture de storyboard : les cases sont des compositions éditables en attente de véritables illustrations. La génération d'images IA nécessite un fournisseur connecté.</div>'};
+})();
+
 render();
 </script></body></html>
