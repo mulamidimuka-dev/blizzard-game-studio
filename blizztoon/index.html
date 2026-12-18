@@ -69,5 +69,33 @@ $("#generate").onclick=()=>{let title=$("#title").value.trim()||"Nouvelle histoi
  window.openReader=function(id){let p=[...demo,...load()].find(x=>x.id===id);if(!p)return;go("reader");let ch=p.chapters?.[0];let panels=ch?.panels||p.panels.map((x,i)=>({description:x,dialogue:i===1?(p.cast?.[0]?.name||"Personnage")+": Je dois comprendre…":"",shot:"Scene"}));$("#readercontent").innerHTML='<div class="eyebrow">BLIZZTOON READER · '+esc(p.genre)+'</div><h1>'+esc(p.title)+'</h1><p class="muted">'+esc(p.synopsis)+'</p><h2>'+esc(ch?.title||p.chapter||"Aperçu")+'</h2><div class="chapter">'+panels.map((x,i)=>'<div class="panelart"><p><small class="eyebrow">PANEL '+(i+1)+' · '+esc(x.shot||"SCENE")+'</small><br>'+esc(x.description)+'</p></div>'+(x.dialogue?'<div class="bubble">'+esc(x.dialogue)+'</div>':"")).join("")+'</div><div class="notice">Lecture de storyboard : les cases sont des compositions éditables en attente de véritables illustrations. La génération d'images IA nécessite un fournisseur connecté.</div>'};
 })();
 
+
+/* Connected Story Engine: real generation only when the server-side provider is configured. */
+$("#generate").onclick=async()=>{
+ const btn=$("#generate");if(btn.disabled)return;
+ const title=$("#title").value.trim()||"Nouvelle histoire";const genre=$("#genre").value;const tone=$("#tone").value.trim()||"Émotionnel";const brief=$("#prompt").value.trim();
+ if(brief.length<12){toast("Décris ton idée en au moins 12 caractères.");return}
+ btn.disabled=true;btn.textContent="✦ Écriture en cours…";
+ $("#result").innerHTML='<div class="feature" style="margin-top:18px"><div class="eyebrow">STORY ENGINE</div><p>Construction de la bible narrative, des personnages et des chapitres…</p></div>';
+ try{
+  const response=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,genre,tone,brief})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Service IA indisponible");
+  const p={...data,id:"p"+Date.now(),genre,tone,prompt:brief,createdAt:new Date().toISOString()};
+  const all=load();all.unshift(p);save(all);render();
+  const cast=(p.cast||[]).map(x=>'<div class="mini" style="margin:8px 0"><b>'+esc(x.name)+' · '+esc(x.role)+'</b><p class="muted">'+esc(x.personality)+'<br>Objectif : '+esc(x.motivation)+'</p><small>'+esc(x.appearance)+'</small></div>').join("");
+  const chapters=(p.chapters||[]).map(x=>'<div class="mini" style="margin:8px 0"><b>Chapitre '+x.number+' · '+esc(x.title)+'</b><p class="muted">'+esc(x.summary)+'</p><small>Cliffhanger : '+esc(x.cliffhanger)+'</small></div>').join("");
+  $("#result").innerHTML='<div class="feature" style="margin-top:18px"><div class="eyebrow">AI STORY BIBLE · GENERATED</div><h2>'+esc(p.title)+'</h2><p>'+esc(p.logline)+'</p><p class="muted">'+esc(p.synopsis)+'</p><h3>Univers</h3><p>'+esc(p.worldBible)+'</p><h3>Personnages</h3>'+cast+'<h3>Arcs narratifs</h3><p>'+esc(p.seasonArc)+'</p><h3>Chapitres</h3>'+chapters+'<button class="primary" onclick="openReader(\''+p.id+'\')">Ouvrir le storyboard</button></div>';
+  toast("Manhwa généré et sauvegardé.");
+ }catch(e){$("#result").innerHTML='<div class="notice">Le moteur IA n’est pas encore disponible : '+esc(e.message)+'. Configure BLIZZTOON_AI_API_KEY dans les variables serveur du déploiement. Aucun faux contenu IA n’a été enregistré.</div>';toast("Connexion IA requise.");}
+ finally{btn.disabled=false;btn.textContent="✦ Construire le dossier"}
+};
+const priorReader=window.openReader;
+window.openReader=function(id){
+ const p=[...demo,...load()].find(x=>x.id===id);if(!p)return;
+ if(!p.chapters?.length)return priorReader(id);
+ go("reader");const ch=p.chapters[0];
+ $("#readercontent").innerHTML='<div class="eyebrow">BLIZZTOON ORIGINAL · '+esc(p.genre||"Manhwa")+'</div><h1>'+esc(p.title)+'</h1><p class="muted">'+esc(p.synopsis||p.logline||"")+'</p><h2>Chapitre '+ch.number+' · '+esc(ch.title)+'</h2><div class="chapter">'+(ch.panels||[]).map((x,i)=>'<div class="panelart"><p><small class="eyebrow">CASE '+(i+1)+' · '+esc(x.shot||"SCENE")+'</small><br>'+esc(x.visualPrompt||x.composition||"")+'</p></div>'+(x.narration?'<div class="bubble">'+esc(x.narration)+'</div>':"")+(x.dialogue||[]).map(d=>'<div class="bubble"><b>'+esc(d.speaker)+':</b> '+esc(d.text)+'</div>').join("")+(x.sfx?'<div class="eyebrow" style="text-align:center;padding:8px">'+esc(x.sfx)+'</div>':"")).join("")+'</div><div class="notice">Storyboard narratif généré. Les illustrations finales nécessitent un fournisseur de génération d’images connecté.</div>';
+};
+
 render();
 </script></body></html>
