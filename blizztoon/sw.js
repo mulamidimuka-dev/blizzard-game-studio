@@ -1,5 +1,5 @@
-const CACHE = "blizztoon-shell-v1";
-const CORE = ["./", "./index.html", "./enhancements.js", "./manifest.webmanifest"];
+const CACHE = "blizztoon-shell-v2";
+const CORE = ["./", "./index.html", "./enhancements.js", "./theme.js", "./blizztoon-logo.svg", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
