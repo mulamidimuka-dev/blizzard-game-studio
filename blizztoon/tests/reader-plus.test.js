@@ -11,3 +11,10 @@ test("Reader Plus exposes local reader utilities without remote dependencies", a
   assert.match(source, /text\/html/);
   assert.doesNotThrow(() => new Function(source));
 });
+
+test("offline chapter export embeds locally stored panel artwork", async () => {
+  const source = await readFile(new URL("../reader-plus.js", import.meta.url), "utf8");
+  assert.match(source, /panelArtworkData/);
+  assert.match(source, /readAsDataURL/);
+  assert.match(source, /Illustration de la case/);
+});
