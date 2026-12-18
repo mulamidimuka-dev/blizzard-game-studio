@@ -70,9 +70,8 @@ jobs:
               }
           """
           if "signingConfigs {" not in s:
-              s = re.sub(r"(\\s*buildTypes\\s*\\{)", signing + r"\\1", s, count=1)
-          s = re.sub(r"(buildTypes\\s*\\{)", r"\\1\\n        debug { signingConfig signingConfigs.blizztoon }", s, count=1)
-          s = re.sub(r"(defaultConfig\\s*\\{)", r"\\1\\n        versionCode " + os.environ["ANDROID_VERSION_CODE"] + r"\\n        versionName \"0.1." + os.environ["ANDROID_VERSION_CODE"] + r"\"", s, count=1)
+              s = s.replace("    buildTypes {", signing + "\\n    buildTypes {\\n        debug { signingConfig signingConfigs.blizztoon }", 1)
+          s = s.replace("    defaultConfig {", "    defaultConfig {\\n        versionCode " + os.environ["ANDROID_VERSION_CODE"] + "\\n        versionName \\"0.1." + os.environ["ANDROID_VERSION_CODE"] + "\\"", 1)
           p.write_text(s)
           PY
             echo "BLIZZTOON_STABLE_SIGNING=true" >> "$GITHUB_ENV"
