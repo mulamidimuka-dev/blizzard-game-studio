@@ -1,4 +1,5 @@
 name: BLIZZTOON Android APK
+# Rebuild the expanded 30-series, 1,200-chapter catalogue for Android.
 on:
   push:
     paths:
