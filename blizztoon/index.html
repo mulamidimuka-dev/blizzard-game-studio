@@ -78,7 +78,7 @@ $("#generate").onclick=async()=>{
  btn.disabled=true;btn.textContent="✦ Écriture en cours…";
  $("#result").innerHTML='<div class="feature" style="margin-top:18px"><div class="eyebrow">STORY ENGINE</div><p>Construction de la bible narrative, des personnages et des chapitres…</p></div>';
  try{
-  const response=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,genre,tone,brief})});
+  const response=await fetch((window.blizztoonApiUrl||((path)=>path))("/api/generate"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,genre,tone,brief})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Service IA indisponible");
   const p={...data,id:"p"+Date.now(),genre,tone,prompt:brief,createdAt:new Date().toISOString()};
   const all=load();all.unshift(p);save(all);render();
