@@ -40,7 +40,47 @@ jobs:
         run: npx cap add android
       - name: Sync Android project
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Configure persistent Android signing (optional but required for seamless updates)
+        env:
+          BLIZZTOON_KEYSTORE_BASE64: ${{ secrets.BLIZZTOON_KEYSTORE_BASE64 }}
+          BLIZZTOON_KEYSTORE_PASSWORD: ${{ secrets.BLIZZTOON_KEYSTORE_PASSWORD }}
+          BLIZZTOON_KEY_ALIAS: ${{ secrets.BLIZZTOON_KEY_ALIAS }}
+          BLIZZTOON_KEY_PASSWORD: ${{ secrets.BLIZZTOON_KEY_PASSWORD }}
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          if [[ -n "$BLIZZTOON_KEYSTORE_BASE64" ]]; then
+            test -n "$BLIZZTOON_KEYSTORE_PASSWORD"
+            test -n "$BLIZZTOON_KEY_ALIAS"
+            test -n "$BLIZZTOON_KEY_PASSWORD"
+            echo "$BLIZZTOON_KEYSTORE_BASE64" | base64 --decode > android/app/blizztoon-upload.jks
+            export BLIZZTOON_KEYSTORE_PATH="$GITHUB_WORKSPACE/blizztoon/android/app/blizztoon-upload.jks"
+            python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          signing = """
+              signingConfigs {
+                  blizztoon {
+                      storeFile file(System.getenv('BLIZZTOON_KEYSTORE_PATH'))
+                      storePassword System.getenv('BLIZZTOON_KEYSTORE_PASSWORD')
+                      keyAlias System.getenv('BLIZZTOON_KEY_ALIAS')
+                      keyPassword System.getenv('BLIZZTOON_KEY_PASSWORD')
+                  }
+              }
+          """
+          if "signingConfigs {" not in s:
+              s = re.sub(r"(\\s*buildTypes\\s*\\{)", signing + r"\\1", s, count=1)
+          s = re.sub(r"(buildTypes\\s*\\{)", r"\\1\\n        debug { signingConfig signingConfigs.blizztoon }", s, count=1)
+          s = re.sub(r"(defaultConfig\\s*\\{)", r"\\1\\n        versionCode " + os.environ["ANDROID_VERSION_CODE"] + r"\\n        versionName \"0.1." + os.environ["ANDROID_VERSION_CODE"] + r"\"", s, count=1)
+          p.write_text(s)
+          PY
+            echo "BLIZZTOON_STABLE_SIGNING=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Persistent signing secrets are not configured. This APK is for testing only and cannot be guaranteed as an in-place update."
+            echo "BLIZZTOON_STABLE_SIGNING=false" >> "$GITHUB_ENV"
+          fi
+      - name: Build Android APK
         run: |
           cd android
           chmod +x gradlew
@@ -52,9 +92,9 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: BLIZZTOON-debug-APK
+          name: BLIZZTOON-APK-${{ github.run_number }}
           path: |
             blizztoon/android/app/build/outputs/apk/debug/app-debug.apk
             blizztoon/android/app/build/outputs/apk/debug/SHA256SUMS.txt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
