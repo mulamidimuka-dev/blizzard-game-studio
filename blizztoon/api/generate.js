@@ -46,8 +46,8 @@ export default async function handler(req, res) {
   }
   if (!process.env.BLIZZTOON_AI_API_KEY) return send(res, 503, { error: "AI provider not configured. Add BLIZZTOON_AI_API_KEY in deployment environment." });
 
-  const endpoint = (process.env.BLIZZTOON_AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-  const model = process.env.BLIZZTOON_AI_MODEL || "gpt-4o-mini";
+  const endpoint = (process.env.BLIZZTOON_AI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, "");
+  const model = process.env.BLIZZTOON_AI_MODEL || "gemini-3.8-flash";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 60000);
 
