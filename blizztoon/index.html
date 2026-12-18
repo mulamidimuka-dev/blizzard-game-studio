@@ -86,7 +86,32 @@ $("#generate").onclick=async()=>{
   const chapters=(p.chapters||[]).map(x=>'<div class="mini" style="margin:8px 0"><b>Chapitre '+x.number+' · '+esc(x.title)+'</b><p class="muted">'+esc(x.summary)+'</p><small>Cliffhanger : '+esc(x.cliffhanger)+'</small></div>').join("");
   $("#result").innerHTML='<div class="feature" style="margin-top:18px"><div class="eyebrow">AI STORY BIBLE · GENERATED</div><h2>'+esc(p.title)+'</h2><p>'+esc(p.logline)+'</p><p class="muted">'+esc(p.synopsis)+'</p><h3>Univers</h3><p>'+esc(p.worldBible)+'</p><h3>Personnages</h3>'+cast+'<h3>Arcs narratifs</h3><p>'+esc(p.seasonArc)+'</p><h3>Chapitres</h3>'+chapters+'<button class="primary" onclick="openReader(\''+p.id+'\')">Ouvrir le storyboard</button></div>';
   toast("Manhwa généré et sauvegardé.");
- }catch(e){$("#result").innerHTML='<div class="notice">Le moteur IA n’est pas encore disponible : '+esc(e.message)+'. Configure BLIZZTOON_AI_API_KEY dans les variables serveur du déploiement. Aucun faux contenu IA n’a été enregistré.</div>';toast("Connexion IA requise.");}
+ }catch(e){
+  const localId="p"+Date.now();
+  const localProject={
+   id:localId,title,genre,tone,prompt:brief,synopsis:brief,createdAt:new Date().toISOString(),
+   generationMode:"local-template",localOnly:true,
+   logline:"Brouillon éditorial local à développer à partir de ton idée.",
+   worldBible:"À compléter : lieux, règles du monde, époque, enjeux et éléments visuels. Cette fiche est un canevas local, pas une réponse générée par IA.",
+   seasonArc:"À construire : progression du protagoniste, révélations, revers, climax et conclusion.",
+   cast:[
+    {id:"char-1",name:"Personnage principal",role:"Protagoniste à personnaliser",appearance:"À décrire",personality:"À définir",motivation:"À définir"},
+    {id:"char-2",name:"Personnage secondaire",role:"Allié, rival ou personnage clé à personnaliser",appearance:"À décrire",personality:"À définir",motivation:"À définir"}
+   ],
+   chapters:[{id:"chapter-1",number:1,title:"Le commencement",summary:"Présenter le quotidien, le désir du protagoniste et le premier événement qui lance l'intrigue.",cliffhanger:"Un détail inattendu ouvre une question pour la suite.",panels:[
+    {shot:"Wide",composition:"Plan d'établissement : montrer le lieu, l'heure et l'atmosphère correspondant à l'idée du créateur.",visualPrompt:"À illustrer : décor d'ouverture fidèle au brief. Définir la météo, la lumière, les couleurs et les éléments importants.",narration:"",dialogue:[]},
+    {shot:"Medium",composition:"Présenter le protagoniste dans une action concrète.",visualPrompt:"À illustrer : personnage principal dans son environnement, silhouette et tenue à définir.",narration:"",dialogue:[]},
+    {shot:"Close-up",composition:"Montrer un détail qui révèle son humeur ou son objectif.",visualPrompt:"À illustrer : gros plan expressif, conserver le design canonique du personnage.",narration:"",dialogue:[]},
+    {shot:"Detail",composition:"Faire apparaître un indice lié au conflit central.",visualPrompt:"À illustrer : objet, message ou détail du décor qui déclenche une question.",narration:"",dialogue:[]},
+    {shot:"Two-shot",composition:"Faire entrer le second personnage et installer leur dynamique.",visualPrompt:"À illustrer : interaction lisible entre les deux personnages, langage corporel distinct.",narration:"",dialogue:[]},
+    {shot:"Reaction",composition:"Montrer la réaction du protagoniste à la révélation.",visualPrompt:"À illustrer : expression et posture qui rendent l'émotion compréhensible.",narration:"",dialogue:[]},
+    {shot:"Reveal",composition:"Révéler une information qui change la lecture de la scène.",visualPrompt:"À illustrer : révélation visuelle claire, composition verticale avec point focal fort.",narration:"",dialogue:[]},
+    {shot:"Cliffhanger",composition:"Terminer sur une image qui donne envie de lire le chapitre suivant.",visualPrompt:"À illustrer : image finale mémorable, sans texte intégré dans l'image.",narration:"À suivre…",dialogue:[]}
+   ]}]};
+  const all=load();all.unshift(localProject);save(all);render();
+  $("#result").innerHTML='<div class="feature" style="margin-top:18px"><div class="eyebrow">BROUILLON LOCAL · SANS IA</div><h2>'+esc(title)+'</h2><p>'+esc(brief)+'</p><p class="muted">Le serveur IA n’a pas répondu : '+esc(e.message)+'. J’ai créé un canevas éditable localement. Il ne s’agit pas d’un scénario généré par IA. Tu peux compléter les personnages et les cases dans la bibliothèque, puis ajouter tes illustrations.</p><button class="primary" onclick="openReader(\''+localId+'\')">Ouvrir le storyboard</button></div>';
+  toast("Canevas local sauvegardé.");
+ }
  finally{btn.disabled=false;btn.textContent="✦ Construire le dossier"}
 };
 const priorReader=window.openReader;
