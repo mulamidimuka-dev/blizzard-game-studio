@@ -19,3 +19,10 @@ test("offline artwork and complete backup controls are present", async () => {
   assert.match(source, /data-art/);
   assert.match(source, /data-remove-art/);
 });
+
+test("AI-unavailable flow offers a clearly labeled local draft instead of silently failing", async () => {
+  const source = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(source, /generationMode:"local-template"/);
+  assert.match(source, /BROUILLON LOCAL · SANS IA/);
+  assert.match(source, /canevas local/);
+});
