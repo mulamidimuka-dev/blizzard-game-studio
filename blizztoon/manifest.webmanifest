@@ -8,5 +8,13 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#090a12",
-  "theme_color": "#0b0b14"
+  "theme_color": "#0b0b14",
+  "icons": [
+    {
+      "src": "./blizztoon-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
