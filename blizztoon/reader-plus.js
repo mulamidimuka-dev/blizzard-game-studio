@@ -66,11 +66,38 @@ function addAudit(){
   $("#bt-audit-result")?.remove();box.id="bt-audit-result";section.insertBefore(box,target);
  };
 }
-function exportChapter(p,index){
+async function panelArtworkData(projectId,chapterId,panelIndex){
+ const key=[projectId,chapterId,panelIndex].join("::");
+ const db=await new Promise((resolve,reject)=>{
+  const request=indexedDB.open("blizztoon-media",1);
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Stockage des illustrations inaccessible."));
+ });
+ try{
+  const blob=await new Promise((resolve,reject)=>{
+   const request=db.transaction("panel-art").objectStore("panel-art").get(key);
+   request.onsuccess=()=>resolve(request.result||null);
+   request.onerror=()=>reject(request.error||new Error("Lecture de l’illustration impossible."));
+  });
+  if(!blob)return "";
+  return await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(String(reader.result||""));
+   reader.onerror=()=>reject(reader.error||new Error("Conversion de l’illustration impossible."));
+   reader.readAsDataURL(blob);
+  });
+ }finally{db.close();}
+}
+async function exportChapter(p,index){
  const ch=p.chapters?.[index];if(!ch)return;
- const panels=(ch.panels||[]).map((x,i)=>"<article class='panel'><h3>Case "+(i+1)+"</h3><p>"+esc(x.visualPrompt||x.composition||x.description||"")+"</p>"+(x.narration?"<p>"+esc(x.narration)+"</p>":"")+(Array.isArray(x.dialogue)?x.dialogue.map(d=>"<blockquote><b>"+esc(d.speaker)+":</b> "+esc(d.text)+"</blockquote>").join(""):typeof x.dialogue==="string"?"<blockquote>"+esc(x.dialogue)+"</blockquote>":"")+(x.sfx?"<p><i>"+esc(x.sfx)+"</i></p>":"")+"</article>").join("");
- const html="<!doctype html><html lang='fr'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(p.title)+" · "+esc(ch.title)+"</title><style>body{max-width:720px;margin:2rem auto;padding:0 1rem;background:#101510;color:#f5fff6;font:17px system-ui;line-height:1.6}.panel{padding:1.2rem;margin:1rem 0;background:#1b2a20;border-radius:14px}blockquote{background:#e8f5eb;color:#142219;padding:1rem;border-radius:14px}h1{color:#d9b65b}</style><h1>"+esc(p.title)+"</h1><h2>"+esc(ch.title||"Chapitre "+(index+1))+"</h2><p>"+esc(ch.summary||"")+"</p>"+panels+"</html>";
- const a=document.createElement("a"),url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));a.href=url;a.download=(p.title+"-chapitre-"+(index+1)+".html").replace(/[^\p{L}\p{N}._-]+/gu,"-");a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast("Chapitre HTML exporté.");
+ const chapterId=ch.id||("chapter-"+(index+1));
+ const panels=await Promise.all((ch.panels||[]).map(async(x,i)=>{
+  let artwork="";
+  try{artwork=await panelArtworkData(p.id,chapterId,i)}catch{}
+  return "<article class='panel'><h3>Case "+(i+1)+"</h3>"+(artwork?"<img alt='Illustration de la case "+(i+1)+"' src='"+artwork+"' style='display:block;width:100%;height:auto;border-radius:12px;margin:12px 0'>":"")+"<p>"+esc(x.visualPrompt||x.composition||x.description||"")+"</p>"+(x.narration?"<p>"+esc(x.narration)+"</p>":"")+(Array.isArray(x.dialogue)?x.dialogue.map(d=>"<blockquote><b>"+esc(d.speaker)+":</b> "+esc(d.text)+"</blockquote>").join(""):typeof x.dialogue==="string"?"<blockquote>"+esc(x.dialogue)+"</blockquote>":"")+(x.sfx?"<p><i>"+esc(x.sfx)+"</i></p>":"")+"</article>";
+ })).then(items=>items.join(""));
+ const html="<!doctype html><html lang='fr'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(p.title)+" · "+esc(ch.title)+"</title><style>body{max-width:720px;margin:2rem auto;padding:0 1rem;background:#101510;color:#f5fff6;font:17px system-ui;line-height:1.6}.panel{padding:1.2rem;margin:1rem 0;background:#1b2a20;border-radius:14px}blockquote{background:#e8f5eb;color:#142219;padding:1rem;border-radius:14px}h1{color:#d9b65b}img{object-fit:contain}</style><h1>"+esc(p.title)+"</h1><h2>"+esc(ch.title||"Chapitre "+(index+1))+"</h2><p>"+esc(ch.summary||"")+"</p>"+panels+"</html>";
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));a.href=url;a.download=(p.title+"-chapitre-"+(index+1)+".html").replace(/[^\\p{L}\\p{N}._-]+/gu,"-");a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast("Chapitre HTML exporté avec ses illustrations disponibles.");
 }
 const baseOpen=window.openReader;
 if(typeof baseOpen==="function")window.openReader=function(id){
