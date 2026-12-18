@@ -1,6 +1,8 @@
 import { mkdir, copyFile } from 'node:fs/promises';
 await mkdir('www',{recursive:true});
 await copyFile('index.html','www/index.html');
+await copyFile('catalogue.css','www/catalogue.css');
+await copyFile('catalogue.js','www/catalogue.js');
 await copyFile('enhancements.js','www/enhancements.js');
 await copyFile('theme.js','www/theme.js');
 await copyFile('reader-plus.js','www/reader-plus.js');
