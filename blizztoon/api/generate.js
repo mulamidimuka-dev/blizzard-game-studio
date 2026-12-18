@@ -39,12 +39,12 @@ export default async function handler(req, res) {
   for (const [key, value] of Object.entries(cors)) res.setHeader(key, value);
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
-  if (!process.env.BLIZZTOON_AI_API_KEY) return send(res, 503, { error: "AI provider not configured. Add BLIZZTOON_AI_API_KEY in deployment environment." });
 
   const { brief, genre = "Romance", tone = "Emotional", title = "Untitled" } = req.body || {};
   if (typeof brief !== "string" || brief.trim().length < 12 || brief.length > 6000) {
     return send(res, 400, { error: "Brief must contain 12 to 6000 characters." });
   }
+  if (!process.env.BLIZZTOON_AI_API_KEY) return send(res, 503, { error: "AI provider not configured. Add BLIZZTOON_AI_API_KEY in deployment environment." });
 
   const endpoint = (process.env.BLIZZTOON_AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
   const model = process.env.BLIZZTOON_AI_MODEL || "gpt-4o-mini";
