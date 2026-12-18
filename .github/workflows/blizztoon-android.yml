@@ -81,6 +81,11 @@ jobs:
             echo "BLIZZTOON_STABLE_SIGNING=false" >> "$GITHUB_ENV"
           fi
       - name: Build Android APK
+        env:
+          BLIZZTOON_KEYSTORE_PATH: ${{ github.workspace }}/blizztoon/android/app/blizztoon-upload.jks
+          BLIZZTOON_KEYSTORE_PASSWORD: ${{ secrets.BLIZZTOON_KEYSTORE_PASSWORD }}
+          BLIZZTOON_KEY_ALIAS: ${{ secrets.BLIZZTOON_KEY_ALIAS }}
+          BLIZZTOON_KEY_PASSWORD: ${{ secrets.BLIZZTOON_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
