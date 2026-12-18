@@ -53,7 +53,7 @@ test("Gemini image adapter uses the shared text key and returns inline image dat
   let request;
   globalThis.fetch=async (url,options)=>{
     request={url,options};
-    return {ok:true,json:async()=>({output_image:{data:"aGVsbG8=",mime_type:"image/png"}})};
+    return {ok:true,json:async()=>({output_image:{data:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",mime_type:"image/png"}})};
   };
   try {
     const res=response();
