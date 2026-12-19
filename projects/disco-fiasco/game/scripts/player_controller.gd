@@ -1,21 +1,17 @@
 extends CharacterBody3D
 class_name FrequencyRunner
 
-signal health_changed(value: float)
-signal fired
+signal pulse_requested
 
 @export var move_speed := 6.4
 @export var acceleration := 22.0
 @export var jump_velocity := 7.0
-@export var max_health := 100.0
-var health := 100.0
 var look_sensitivity := 0.003
 var camera_pivot: Node3D
 var camera: Camera3D
 var gravity := 18.0
 
 func _ready() -> void:
-    health = max_health
     _build_body()
     _build_camera()
 
@@ -76,11 +72,6 @@ func _physics_process(delta: float) -> void:
         velocity.y -= gravity * delta
     elif Input.is_action_just_pressed("jump"):
         velocity.y = jump_velocity
+    if Input.is_action_just_pressed("pulse"):
+        pulse_requested.emit()
     move_and_slide()
-
-func take_damage(amount: float) -> void:
-    health = maxf(0.0, health - amount)
-    health_changed.emit(health)
-
-func fire() -> void:
-    fired.emit()
