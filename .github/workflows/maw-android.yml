@@ -1,0 +1,47 @@
+name: MAW OF THE ABYSS Android APK
+on:
+  push:
+    branches: [ "production/maw-of-the-abyss-v1" ]
+    paths:
+      - "maw-of-the-abyss/**"
+      - ".github/workflows/maw-android.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Compile and package APK
+        working-directory: maw-of-the-abyss
+        run: gradle --no-daemon assembleDebug
+      - name: Verify APK and checksum
+        working-directory: maw-of-the-abyss
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          file "$APK"
+          sha256sum "$APK" | tee app/build/outputs/apk/debug/SHA256SUMS.txt
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAW-OF-THE-ABYSS-ANDROID-${{ github.run_number }}
+          path: |
+            maw-of-the-abyss/app/build/outputs/apk/debug/app-debug.apk
+            maw-of-the-abyss/app/build/outputs/apk/debug/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
