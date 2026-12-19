@@ -3,6 +3,9 @@ class_name FrequencyRunner
 
 signal pulse_requested
 
+const AssetForge = preload("res://scripts/asset_forge.gd")
+var runner_parts: Dictionary = {}
+
 @export var move_speed := 6.4
 @export var acceleration := 22.0
 @export var jump_velocity := 7.0
@@ -20,18 +23,7 @@ func _ready() -> void:
     _build_camera()
 
 func _build_body() -> void:
-    var capsule := CapsuleMesh.new()
-    capsule.radius = 0.42
-    capsule.height = 1.8
-    var body_mesh := MeshInstance3D.new()
-    body_mesh.mesh = capsule
-    body_mesh.position.y = 0.92
-    var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.95, 0.55, 0.19)
-    material.metallic = 0.22
-    material.roughness = 0.38
-    body_mesh.material_override = material
-    add_child(body_mesh)
+    runner_parts = AssetForge.build_runner(self)
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
     shape.radius = 0.42
@@ -91,3 +83,18 @@ func _physics_process(delta: float) -> void:
     if Input.is_action_just_pressed("pulse"):
         pulse_requested.emit()
     move_and_slide()
+    _animate_runner()
+
+func _animate_runner() -> void:
+    if runner_parts.is_empty():
+        return
+    var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+    var stride := sin(Time.get_ticks_msec() * 0.014) * clampf(horizontal_speed / move_speed, 0.0, 1.0)
+    var arm_a: Node3D = runner_parts.get("left_arm")
+    var arm_b: Node3D = runner_parts.get("right_arm")
+    var leg_a: Node3D = runner_parts.get("left_leg")
+    var leg_b: Node3D = runner_parts.get("right_leg")
+    if is_instance_valid(arm_a): arm_a.rotation.x = -stride * 0.48
+    if is_instance_valid(arm_b): arm_b.rotation.x = stride * 0.48
+    if is_instance_valid(leg_a): leg_a.rotation.x = stride * 0.58
+    if is_instance_valid(leg_b): leg_b.rotation.x = -stride * 0.58
