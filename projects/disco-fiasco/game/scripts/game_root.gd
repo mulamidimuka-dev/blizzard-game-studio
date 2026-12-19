@@ -20,7 +20,7 @@ func _ready() -> void:
     _build_world()
     _spawn_player()
     _build_hud()
-    _set_status("OBJECTIF : approche le Groove Beacon et synchronise-le.")
+    _set_status("OBJECTIF : explore le quartier, récupère 3 fragments puis synchronise le Groove Beacon.")
     _load_progress()
 
 func _setup_input() -> void:
@@ -262,6 +262,7 @@ func _on_pulse_requested() -> void:
         return
     sync_count += 1
     _refresh_progress()
+    _save_progress()
     if sync_count >= REQUIRED_SYNCS:
         mission_complete = true
         _set_status("MISSION ACCOMPLIE • Kinshasa Gold retrouve son rythme !")
