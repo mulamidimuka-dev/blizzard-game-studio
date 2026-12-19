@@ -198,7 +198,7 @@ func _create_fighter(fighter_name: String, spawn: Vector3, is_player: bool) -> C
 	_add_part(model, muzzle, material, Vector3(0.0, 1.88, -0.28))
 
 	for side in [-1.0, 1.0]:
-		var ear := ConeMesh.new()
+		var ear := CylinderMesh.new()
 		ear.bottom_radius = 0.15
 		ear.top_radius = 0.015
 		ear.height = 0.42
