@@ -69,8 +69,18 @@ jobs:
 
       - name: Import project and run headless smoke test
         run: |
-          godot --headless --editor --path "$PROJECT_DIR" --import --quit
-          godot --headless --path "$PROJECT_DIR" --quit-after 120
+          set -o pipefail
+          mkdir -p "$PROJECT_DIR/build"
+          godot --headless --editor --path "$PROJECT_DIR" --import --quit 2>&1 | tee "$PROJECT_DIR/build/import.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" "$PROJECT_DIR/build/import.log"; then
+            echo "Godot import reported script/resource errors."
+            exit 1
+          fi
+          godot --headless --path "$PROJECT_DIR" --quit-after 120 2>&1 | tee "$PROJECT_DIR/build/smoke-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" "$PROJECT_DIR/build/smoke-test.log"; then
+            echo "Godot runtime smoke test reported errors."
+            exit 1
+          fi
 
       - name: Export Android debug APK
         run: |
