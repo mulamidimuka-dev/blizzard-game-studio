@@ -1,0 +1,43 @@
+name: DISCO FIASCO Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [disco-fiasco-foundation]
+    paths:
+      - "projects/disco-fiasco/game/**"
+      - ".github/workflows/disco-fiasco-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export-android:
+    name: Validate project and export APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    defaults:
+      run:
+        working-directory: projects/disco-fiasco/game
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate project
+        run: godot --headless --path . --editor --quit
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/DiscoFiasco.apk
+      - name: Verify APK output
+        run: |
+          test -s build/DiscoFiasco.apk
+          file build/DiscoFiasco.apk
+          sha256sum build/DiscoFiasco.apk
+      - name: Upload final APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: disco-fiasco-v1-android
+          path: projects/disco-fiasco/game/build/DiscoFiasco.apk
+          if-no-files-found: error
+          retention-days: 14
