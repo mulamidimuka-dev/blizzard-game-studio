@@ -85,7 +85,7 @@ jobs:
       - name: Export Android debug APK
         run: |
           mkdir -p "$PROJECT_DIR/build"
-          godot --headless --path "$PROJECT_DIR" --export-debug "Android" "$PROJECT_DIR/build/BESTIAL_DOMINION-debug.apk"
+          godot --headless --path "$PROJECT_DIR" --export-debug "Android" "$GITHUB_WORKSPACE/$PROJECT_DIR/build/BESTIAL_DOMINION-debug.apk"
           test -s "$PROJECT_DIR/build/BESTIAL_DOMINION-debug.apk"
           file "$PROJECT_DIR/build/BESTIAL_DOMINION-debug.apk"
           sha256sum "$PROJECT_DIR/build/BESTIAL_DOMINION-debug.apk" | tee "$PROJECT_DIR/build/SHA256SUMS.txt"
