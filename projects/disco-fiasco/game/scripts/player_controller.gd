@@ -67,7 +67,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
     var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var basis := camera_pivot.global_transform.basis
-    var direction := (basis.x * input_vec.x + -basis.z * input_vec.y)
+    var direction := (basis.x * input_vec.x + basis.z * input_vec.y)
     direction.y = 0
     direction = direction.normalized()
     velocity.x = move_toward(velocity.x, direction.x * move_speed, acceleration * delta)
