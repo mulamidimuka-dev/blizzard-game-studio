@@ -186,44 +186,45 @@ func _build_hud() -> void:
     add_child(hud)
     var panel := ColorRect.new()
     panel.color = Color(0.035, 0.07, 0.1, 0.82)
-    panel.position = Vector2(18, 18)
-    panel.size = Vector2(450, 126)
+    panel.position = Vector2(12, 12)
+    panel.size = Vector2(minf(450.0, get_viewport().get_visible_rect().size.x - 24.0), 112)
     hud.add_child(panel)
 
     var title := Label.new()
     title.text = "DISCO FIASCO  |  KINSHASA GOLD"
-    title.position = Vector2(32, 25)
-    title.add_theme_font_size_override("font_size", 22)
+    title.position = Vector2(24, 18)
+    title.add_theme_font_size_override("font_size", 18)
     title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.38))
     hud.add_child(title)
 
     status_label = Label.new()
-    status_label.position = Vector2(32, 62)
-    status_label.size = Vector2(420, 50)
+    status_label.position = Vector2(24, 48)
+    status_label.size = Vector2(minf(410.0, get_viewport().get_visible_rect().size.x - 48.0), 38)
     status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     status_label.add_theme_font_size_override("font_size", 16)
     hud.add_child(status_label)
 
     progress_label = Label.new()
-    progress_label.position = Vector2(32, 110)
+    progress_label.position = Vector2(24, 88)
     progress_label.add_theme_font_size_override("font_size", 15)
     progress_label.add_theme_color_override("font_color", Color(0.36, 0.9, 0.79))
     hud.add_child(progress_label)
     _refresh_progress()
 
-    _add_touch_button("SYNC", Vector2(-155, -140), "pulse", Color(0.91, 0.57, 0.19))
-    _add_touch_button("JUMP", Vector2(-280, -140), "jump", Color(0.17, 0.61, 0.66))
-    _add_touch_button("DASH", Vector2(-405, -140), "groove_dash", Color(0.62, 0.34, 0.72))
-    _add_touch_button("↑", Vector2(110, -210), "move_forward", Color(0.16, 0.43, 0.52))
-    _add_touch_button("↓", Vector2(110, -95), "move_back", Color(0.16, 0.43, 0.52))
-    _add_touch_button("←", Vector2(45, -150), "move_left", Color(0.16, 0.43, 0.52))
-    _add_touch_button("→", Vector2(175, -150), "move_right", Color(0.16, 0.43, 0.52))
+    _add_touch_button("SYNC", Vector2(0.86, 0.76), "pulse", Color(0.91, 0.57, 0.19))
+    _add_touch_button("JUMP", Vector2(0.86, 0.87), "jump", Color(0.17, 0.61, 0.66))
+    _add_touch_button("DASH", Vector2(0.86, 0.98), "groove_dash", Color(0.62, 0.34, 0.72))
+    _add_touch_button("↑", Vector2(0.14, 0.76), "move_forward", Color(0.16, 0.43, 0.52))
+    _add_touch_button("↓", Vector2(0.14, 0.98), "move_back", Color(0.16, 0.43, 0.52))
+    _add_touch_button("←", Vector2(0.045, 0.87), "move_left", Color(0.16, 0.43, 0.52))
+    _add_touch_button("→", Vector2(0.235, 0.87), "move_right", Color(0.16, 0.43, 0.52))
 
 func _add_touch_button(text_value: String, offset: Vector2, action: String, color: Color) -> void:
     var button := TouchScreenButton.new()
-    button.position = Vector2(get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y) + offset
+    var viewport_size := get_viewport().get_visible_rect().size
+    button.position = Vector2(viewport_size.x * offset.x, viewport_size.y * offset.y)
     var shape := RectangleShape2D.new()
-    shape.size = Vector2(104, 88)
+    shape.size = Vector2(72, 64)
     button.shape = shape
     button.action = action
     var draw_node := ColorRect.new()
