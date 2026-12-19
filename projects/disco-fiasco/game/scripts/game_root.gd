@@ -267,7 +267,7 @@ func _build_hud() -> void:
     hud.add_child(interaction_hint)
     _build_dialogue_panel()
 
-    _add_touch_button("TALK", Vector2(0.86, 0.625), "interact", Color(0.78, 0.47, 0.2))
+    _add_touch_button("ACT", Vector2(0.86, 0.625), "interact", Color(0.78, 0.47, 0.2))
     _add_touch_button("SYNC", Vector2(0.86, 0.72), "pulse", Color(0.91, 0.57, 0.19))
     _add_touch_button("JUMP", Vector2(0.86, 0.815), "jump", Color(0.17, 0.61, 0.66))
     _add_touch_button("DASH", Vector2(0.86, 0.91), "groove_dash", Color(0.62, 0.34, 0.72))
@@ -304,7 +304,7 @@ func _build_dialogue_panel() -> void:
     var hint := Label.new()
     hint.position = Vector2(14, 124)
     hint.size = Vector2(dialogue_panel.size.x - 28, 22)
-    hint.text = "F / TALK  •  continuer"
+    hint.text = "F / ACT  •  continuer"
     hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     hint.add_theme_font_size_override("font_size", 13)
     hint.add_theme_color_override("font_color", Color(0.37, 0.86, 0.78))
@@ -375,31 +375,57 @@ func _process(delta: float) -> void:
             _advance_dialogue()
         elif active_interactable == "kalu":
             _advance_dialogue()
-    if is_instance_valid(player) and is_instance_valid(guide_npc) and not dialogue_open:
-        var npc_distance := player.global_position.distance_to(guide_npc.global_position)
-        if npc_distance <= 3.2:
-            active_interactable = "kalu"
-            interaction_hint.text = "F  /  TALK  •  KALU RHYME"
-        else:
-            active_interactable = ""
-            interaction_hint.text = ""
-    elif dialogue_open:
+        elif active_interactable.begins_with("shard:"):
+            _collect_shard(int(active_interactable.get_slice(":", 1)))
+        elif active_interactable == "beacon":
+            _on_pulse_requested()
+
+    active_interactable = ""
+    if dialogue_open:
         interaction_hint.text = ""
+    elif is_instance_valid(player):
+        if is_instance_valid(guide_npc) and player.global_position.distance_to(guide_npc.global_position) <= 3.2:
+            active_interactable = "kalu"
+            interaction_hint.text = "F  /  ACT  •  KALU RHYME"
+        else:
+            var nearest_shard := -1
+            var nearest_distance := 2.25
+            for index in range(shards.size()):
+                if is_instance_valid(shards[index]):
+                    var shard_distance := player.global_position.distance_to(shards[index].global_position)
+                    if shard_distance < nearest_distance:
+                        nearest_distance = shard_distance
+                        nearest_shard = index
+            if nearest_shard >= 0:
+                active_interactable = "shard:%d" % nearest_shard
+                interaction_hint.text = "F  /  ACT  •  FRAGMENT DE FRÉQUENCE"
+            elif player.global_position.distance_to(BEACON_POSITION) <= 4.2:
+                active_interactable = "beacon"
+                interaction_hint.text = "F  /  ACT  •  GROOVE BEACON"
+            else:
+                interaction_hint.text = ""
+
     for index in range(shards.size() - 1, -1, -1):
         var shard := shards[index]
         if is_instance_valid(shard):
             shard.rotate_y(delta * 1.8)
             shard.position.y = 0.9 + sin(Time.get_ticks_msec() * 0.004 + float(index)) * 0.16
-            if is_instance_valid(player) and player.global_position.distance_to(shard.global_position) < 1.55:
-                shard.queue_free()
-                shards.remove_at(index)
-                collected_shards += 1
-                _refresh_progress()
-                _save_progress()
-                _set_status("FRAGMENT RÉCUPÉRÉ • %d/3. Continue l'exploration !" % collected_shards)
     if is_instance_valid(beacon_core):
         beacon_core.rotate_y(delta * 0.8)
         beacon_core.scale = Vector3.ONE * (1.0 + sin(Time.get_ticks_msec() * 0.003) * 0.045)
+
+func _collect_shard(index: int) -> void:
+    if index < 0 or index >= shards.size():
+        return
+    var shard := shards[index]
+    if not is_instance_valid(shard):
+        return
+    shard.queue_free()
+    shards.remove_at(index)
+    collected_shards += 1
+    _refresh_progress()
+    _save_progress()
+    _set_status("FRAGMENT RÉCUPÉRÉ • %d/3. Continue l'exploration !" % collected_shards)
 
 func _on_pulse_requested() -> void:
     if mission_complete:
