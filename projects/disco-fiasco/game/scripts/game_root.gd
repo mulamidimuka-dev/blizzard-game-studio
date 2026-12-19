@@ -21,6 +21,14 @@ var dialogue_step := 0
 var active_interactable := ""
 var beacon_core: MeshInstance3D
 var sync_count := 0
+var sync_sequence_active := false
+var sync_started_at := 0.0
+var sync_panel: ColorRect
+var sync_track: ColorRect
+var sync_marker: ColorRect
+const SYNC_BEAT_PERIOD := 1.1
+const SYNC_TARGET_PHASE := 0.76
+const SYNC_TOLERANCE := 0.105
 var collected_shards := 0
 var shards: Array[Node3D] = []
 var mission_complete := false
@@ -279,6 +287,7 @@ func _build_hud() -> void:
     hud.add_child(interaction_hint)
     _build_dialogue_panel()
     _build_completion_panel()
+    _build_sync_panel()
 
     _add_touch_button("ACT", Vector2(0.86, 0.625), "interact", Color(0.78, 0.47, 0.2))
     _add_touch_button("SYNC", Vector2(0.86, 0.72), "pulse", Color(0.91, 0.57, 0.19))
@@ -288,6 +297,60 @@ func _build_hud() -> void:
     _add_touch_button("↓", Vector2(0.145, 0.91), "move_back", Color(0.16, 0.43, 0.52))
     _add_touch_button("←", Vector2(0.09, 0.815), "move_left", Color(0.16, 0.43, 0.52))
     _add_touch_button("→", Vector2(0.245, 0.815), "move_right", Color(0.16, 0.43, 0.52))
+
+func _build_sync_panel() -> void:
+    var viewport_size := get_viewport().get_visible_rect().size
+    sync_panel = ColorRect.new()
+    sync_panel.name = "Groove Timing Challenge"
+    sync_panel.size = Vector2(minf(390.0, viewport_size.x - 40.0), 142.0)
+    sync_panel.position = (viewport_size - sync_panel.size) * 0.5
+    sync_panel.color = Color(0.025, 0.055, 0.075, 0.96)
+    sync_panel.visible = false
+    hud.add_child(sync_panel)
+
+    var title := Label.new()
+    title.text = "GROOVE SYNC  •  TIMING"
+    title.position = Vector2(16, 10)
+    title.size = Vector2(sync_panel.size.x - 32, 28)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 19)
+    title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.38))
+    sync_panel.add_child(title)
+
+    var hint := Label.new()
+    hint.text = "TAPE SYNC QUAND LE MARQUEUR ENTRE DANS LA ZONE DORÉE"
+    hint.position = Vector2(14, 43)
+    hint.size = Vector2(sync_panel.size.x - 28, 32)
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    hint.add_theme_font_size_override("font_size", 12)
+    hint.add_theme_color_override("font_color", Color(0.9, 0.94, 0.92))
+    sync_panel.add_child(hint)
+
+    sync_track = ColorRect.new()
+    sync_track.position = Vector2(24, 91)
+    sync_track.size = Vector2(sync_panel.size.x - 48, 18)
+    sync_track.color = Color(0.12, 0.2, 0.23, 1.0)
+    sync_panel.add_child(sync_track)
+
+    var target := ColorRect.new()
+    target.position = Vector2(24.0 + sync_track.size.x * (SYNC_TARGET_PHASE - SYNC_TOLERANCE), 88)
+    target.size = Vector2(sync_track.size.x * SYNC_TOLERANCE * 2.0, 24)
+    target.color = Color(0.95, 0.68, 0.22, 0.9)
+    sync_panel.add_child(target)
+
+    sync_marker = ColorRect.new()
+    sync_marker.position = Vector2(24, 86)
+    sync_marker.size = Vector2(7, 28)
+    sync_marker.color = Color(0.2, 0.95, 0.88, 1.0)
+    sync_panel.add_child(sync_marker)
+
+func _update_sync_marker() -> void:
+    if not sync_sequence_active or not is_instance_valid(sync_marker) or not is_instance_valid(sync_track):
+        return
+    var elapsed := Time.get_ticks_msec() / 1000.0 - sync_started_at
+    var phase := fposmod(elapsed, SYNC_BEAT_PERIOD) / SYNC_BEAT_PERIOD
+    sync_marker.position.x = 24.0 + phase * sync_track.size.x
 
 func _build_dialogue_panel() -> void:
     var viewport_size := get_viewport().get_visible_rect().size
@@ -362,6 +425,9 @@ func _build_completion_panel() -> void:
 
 func _continue_after_mission() -> void:
     completion_panel.visible = false
+    sync_sequence_active = false
+    if is_instance_valid(sync_panel):
+        sync_panel.visible = false
     _set_status("FÉLICITATIONS ! Explore librement Kinshasa Gold. Kalu a encore des histoires à raconter.")
 
 func _dialogue_lines() -> Array[String]:
@@ -424,6 +490,7 @@ func _add_touch_button(text_value: String, offset: Vector2, action: String, colo
     hud.add_child(button)
 
 func _process(delta: float) -> void:
+    _update_sync_marker()
     if Input.is_action_just_pressed("interact"):
         if dialogue_open:
             _advance_dialogue()
@@ -492,17 +559,35 @@ func _on_pulse_requested() -> void:
     if collected_shards < 3:
         _set_status("IL MANQUE DES FRAGMENTS DE FRÉQUENCE : %d/3." % collected_shards)
         return
+    if not sync_sequence_active:
+        sync_sequence_active = true
+        sync_started_at = Time.get_ticks_msec() / 1000.0
+        sync_panel.visible = true
+        _set_status("GROOVE SYNC ACTIVÉ • Suis le marqueur et tape sur le temps.")
+        return
+    _try_sync_hit()
+
+func _try_sync_hit() -> void:
+    var elapsed := Time.get_ticks_msec() / 1000.0 - sync_started_at
+    var phase := fposmod(elapsed, SYNC_BEAT_PERIOD) / SYNC_BEAT_PERIOD
+    var timing_error := absf(phase - SYNC_TARGET_PHASE)
+    if timing_error > SYNC_TOLERANCE:
+        _set_status("HORS TEMPS • Attends le prochain passage dans la zone dorée.")
+        return
+
     sync_count += 1
     _refresh_progress()
     _save_progress()
     if sync_count >= REQUIRED_SYNCS:
+        sync_sequence_active = false
+        sync_panel.visible = false
         mission_complete = true
         _grant_mission_rewards()
         _set_status("MISSION ACCOMPLIE • +500 Groove Credits • +250 XP")
         completion_panel.visible = true
         _save_progress()
     else:
-        _set_status("BON RYTHME ! Synchronisation %d/%d." % [sync_count, REQUIRED_SYNCS])
+        _set_status("PERFECT GROOVE ! Synchronisation %d/%d." % [sync_count, REQUIRED_SYNCS])
 
 func _refresh_progress() -> void:
     if is_instance_valid(progress_label):
