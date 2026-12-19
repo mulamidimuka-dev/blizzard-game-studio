@@ -42,4 +42,4 @@ Touch:
 
 ## Build status
 
-Source files and CI workflow are being added. No successful APK build or device test is claimed until the workflow produces an artifact and the APK is checked.
+P0 source and the Android CI workflow are committed. Workflow attempt 1 stopped during Android SDK setup because the action requested a retired SDK package; the workflow was corrected and attempt 2 is running. No successful APK build or device test is claimed until the workflow produces an artifact and the APK is checked.
