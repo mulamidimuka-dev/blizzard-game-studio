@@ -243,6 +243,7 @@ func _process(delta: float) -> void:
                 shards.remove_at(index)
                 collected_shards += 1
                 _refresh_progress()
+                _save_progress()
                 _set_status("FRAGMENT RÉCUPÉRÉ • %d/3. Continue l'exploration !" % collected_shards)
     if is_instance_valid(beacon_core):
         beacon_core.rotate_y(delta * 0.8)
