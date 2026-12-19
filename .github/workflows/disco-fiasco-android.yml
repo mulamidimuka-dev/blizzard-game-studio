@@ -62,7 +62,8 @@ jobs:
       - name: Verify APK output
         run: |
           test -s build/DiscoFiasco.apk
-          file build/DiscoFiasco.apk
+          python3 -c "import zipfile; z=zipfile.ZipFile('build/DiscoFiasco.apk'); bad=z.testzip(); assert bad is None, f'Corrupt APK entry: {bad}'; print(f'APK archive OK: {len(z.namelist())} entries')"
+          /usr/lib/android-sdk/build-tools/33.0.2/apksigner verify --verbose build/DiscoFiasco.apk
           sha256sum build/DiscoFiasco.apk
 
       - name: Upload final APK artifact
