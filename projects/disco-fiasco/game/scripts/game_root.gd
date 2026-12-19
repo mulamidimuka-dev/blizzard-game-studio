@@ -8,6 +8,7 @@ var player: FrequencyRunner
 var hud: CanvasLayer
 var status_label: Label
 var progress_label: Label
+var economy_label: Label
 var interaction_hint: Label
 var dialogue_panel: ColorRect
 var dialogue_name: Label
@@ -23,6 +24,9 @@ var sync_count := 0
 var collected_shards := 0
 var shards: Array[Node3D] = []
 var mission_complete := false
+var groove_credits := 0
+var runner_xp := 0
+var reward_claimed := false
 var save_key := "user://disco_fiasco_save.cfg"
 
 func _ready() -> void:
@@ -236,7 +240,7 @@ func _build_hud() -> void:
     var panel := ColorRect.new()
     panel.color = Color(0.035, 0.07, 0.1, 0.82)
     panel.position = Vector2(12, 12)
-    panel.size = Vector2(minf(450.0, get_viewport().get_visible_rect().size.x - 24.0), 112)
+    panel.size = Vector2(minf(450.0, get_viewport().get_visible_rect().size.x - 24.0), 132)
     hud.add_child(panel)
 
     var title := Label.new()
@@ -258,7 +262,13 @@ func _build_hud() -> void:
     progress_label.add_theme_font_size_override("font_size", 15)
     progress_label.add_theme_color_override("font_color", Color(0.36, 0.9, 0.79))
     hud.add_child(progress_label)
+    economy_label = Label.new()
+    economy_label.position = Vector2(24, 108)
+    economy_label.add_theme_font_size_override("font_size", 14)
+    economy_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.38))
+    hud.add_child(economy_label)
     _refresh_progress()
+    _refresh_economy()
 
     interaction_hint = Label.new()
     interaction_hint.position = Vector2(12, get_viewport().get_visible_rect().size.y * 0.58)
@@ -487,7 +497,8 @@ func _on_pulse_requested() -> void:
     _save_progress()
     if sync_count >= REQUIRED_SYNCS:
         mission_complete = true
-        _set_status("MISSION ACCOMPLIE • Kinshasa Gold retrouve son rythme !")
+        _grant_mission_rewards()
+        _set_status("MISSION ACCOMPLIE • +500 Groove Credits • +250 XP")
         completion_panel.visible = true
         _save_progress()
     else:
@@ -496,6 +507,18 @@ func _on_pulse_requested() -> void:
 func _refresh_progress() -> void:
     if is_instance_valid(progress_label):
         progress_label.text = "FRAGMENTS %d/3  •  GROOVE SYNC %d/%d" % [collected_shards, sync_count, REQUIRED_SYNCS]
+
+func _refresh_economy() -> void:
+    if is_instance_valid(economy_label):
+        economy_label.text = "GROOVE CREDITS  %d     •     RUNNER XP  %d" % [groove_credits, runner_xp]
+
+func _grant_mission_rewards() -> void:
+    if reward_claimed:
+        return
+    groove_credits += 500
+    runner_xp += 250
+    reward_claimed = true
+    _refresh_economy()
 
 func _set_status(value: String) -> void:
     if is_instance_valid(status_label):
@@ -506,6 +529,9 @@ func _save_progress() -> void:
     config.set_value("profile", "mission_complete", mission_complete)
     config.set_value("profile", "sync_count", sync_count)
     config.set_value("profile", "collected_shards", collected_shards)
+    config.set_value("profile", "groove_credits", groove_credits)
+    config.set_value("profile", "runner_xp", runner_xp)
+    config.set_value("profile", "reward_claimed", reward_claimed)
     config.save(save_key)
 
 func _load_progress() -> void:
@@ -513,12 +539,19 @@ func _load_progress() -> void:
     if config.load(save_key) == OK:
         sync_count = int(config.get_value("profile", "sync_count", 0))
         collected_shards = int(config.get_value("profile", "collected_shards", 0))
+        groove_credits = int(config.get_value("profile", "groove_credits", 0))
+        runner_xp = int(config.get_value("profile", "runner_xp", 0))
+        reward_claimed = bool(config.get_value("profile", "reward_claimed", false))
         for index in range(min(collected_shards, shards.size())):
             shards[index].queue_free()
         if collected_shards > 0:
             shards = shards.slice(collected_shards)
         mission_complete = bool(config.get_value("profile", "mission_complete", false))
         _refresh_progress()
+        _refresh_economy()
+        if mission_complete and not reward_claimed:
+            _grant_mission_rewards()
+            _save_progress()
         if mission_complete:
             _set_status("MISSION ACCOMPLIE • Kinshasa Gold retrouve son rythme !")
             if is_instance_valid(completion_panel):
