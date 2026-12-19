@@ -41,8 +41,8 @@ Do not treat the master BGS workspace or its unrelated NSMB Co-op code as the ga
 
 ## P0 implementation
 
-- Godot project: [games/BESTIAL_DOMINION](../../tree/project/bestial-dominion-docs/games/BESTIAL_DOMINION)
+- Godot project: [games/BESTIAL_DOMINION](https://github.com/mulamidimuka-dev/blizzard-game-studio/tree/project/bestial-dominion-docs/games/BESTIAL_DOMINION)
 - P0 scope: unarmed fantasy 1v1 combat lab, simple rival AI, adaptive framing camera, touch HUD, energy ability and temporary transformation.
 - Art status: procedural stand-ins only; no external model integrated or licensed asset validated.
-- Code status: IMPLEMENTED as an initial P0 source commit; tests and Android export remain pending.
+- Code status: IMPLEMENTED as an initial P0 source commit; Godot import and headless smoke test passed; Android export is being retried after correcting the output path.
 - CI: first run failed at Android SDK setup because an obsolete package was requested; corrected workflow is being retried.
