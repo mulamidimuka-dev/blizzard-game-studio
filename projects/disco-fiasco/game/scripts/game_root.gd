@@ -10,6 +10,8 @@ var status_label: Label
 var progress_label: Label
 var beacon_core: MeshInstance3D
 var sync_count := 0
+var collected_shards := 0
+var shards: Array[Node3D] = []
 var mission_complete := false
 var save_key := "user://disco_fiasco_save.cfg"
 
@@ -71,6 +73,7 @@ func _build_world() -> void:
     _add_palm(-10, 12)
     _add_palm(11, 12)
     _build_beacon()
+    _build_frequency_shards()
 
 func _build_beacon() -> void:
     beacon_core = MeshInstance3D.new()
@@ -101,6 +104,25 @@ func _build_beacon() -> void:
     ring_mat.emission_energy_multiplier = 1.1
     ring.material_override = ring_mat
     add_child(ring)
+
+func _build_frequency_shards() -> void:
+    var positions := [Vector3(-5, 0.9, -5), Vector3(5, 0.9, -12), Vector3(-4, 0.9, -20)]
+    for index in range(positions.size()):
+        var shard := MeshInstance3D.new()
+        shard.name = "Frequency Shard %d" % (index + 1)
+        var mesh := SphereMesh.new()
+        mesh.radius = 0.38
+        mesh.height = 0.76
+        shard.mesh = mesh
+        shard.position = positions[index]
+        var mat := StandardMaterial3D.new()
+        mat.albedo_color = Color(0.18, 0.88, 0.83)
+        mat.emission_enabled = true
+        mat.emission = Color(0.05, 0.48, 0.55)
+        mat.emission_energy_multiplier = 1.5
+        shard.material_override = mat
+        add_child(shard)
+        shards.append(shard)
 
 func _add_box(label: String, pos: Vector3, size: Vector3, color: Color) -> void:
     var body := StaticBody3D.new()
@@ -211,6 +233,17 @@ func _add_touch_button(text_value: String, offset: Vector2, action: String, colo
     hud.add_child(button)
 
 func _process(delta: float) -> void:
+    for index in range(shards.size() - 1, -1, -1):
+        var shard := shards[index]
+        if is_instance_valid(shard):
+            shard.rotate_y(delta * 1.8)
+            shard.position.y = 0.9 + sin(Time.get_ticks_msec() * 0.004 + float(index)) * 0.16
+            if is_instance_valid(player) and player.global_position.distance_to(shard.global_position) < 1.55:
+                shard.queue_free()
+                shards.remove_at(index)
+                collected_shards += 1
+                _refresh_progress()
+                _set_status("FRAGMENT RÉCUPÉRÉ • %d/3. Continue l'exploration !" % collected_shards)
     if is_instance_valid(beacon_core):
         beacon_core.rotate_y(delta * 0.8)
         beacon_core.scale = Vector3.ONE * (1.0 + sin(Time.get_ticks_msec() * 0.003) * 0.045)
@@ -223,6 +256,9 @@ func _on_pulse_requested() -> void:
     if distance > 4.2:
         _set_status("APPROCHE-TOI DU GROOVE BEACON POUR LE SYNCHRONISER.")
         return
+    if collected_shards < 3:
+        _set_status("IL MANQUE DES FRAGMENTS DE FRÉQUENCE : %d/3." % collected_shards)
+        return
     sync_count += 1
     _refresh_progress()
     if sync_count >= REQUIRED_SYNCS:
@@ -234,7 +270,7 @@ func _on_pulse_requested() -> void:
 
 func _refresh_progress() -> void:
     if is_instance_valid(progress_label):
-        progress_label.text = "GROOVE SYNC  %d / %d" % [sync_count, REQUIRED_SYNCS]
+        progress_label.text = "FRAGMENTS %d/3  •  GROOVE SYNC %d/%d" % [collected_shards, sync_count, REQUIRED_SYNCS]
 
 func _set_status(value: String) -> void:
     if is_instance_valid(status_label):
@@ -244,12 +280,18 @@ func _save_progress() -> void:
     var config := ConfigFile.new()
     config.set_value("profile", "mission_complete", mission_complete)
     config.set_value("profile", "sync_count", sync_count)
+    config.set_value("profile", "collected_shards", collected_shards)
     config.save(save_key)
 
 func _load_progress() -> void:
     var config := ConfigFile.new()
     if config.load(save_key) == OK:
         sync_count = int(config.get_value("profile", "sync_count", 0))
+        collected_shards = int(config.get_value("profile", "collected_shards", 0))
+        for index in range(min(collected_shards, shards.size())):
+            shards[index].queue_free()
+        if collected_shards > 0:
+            shards = shards.slice(collected_shards)
         mission_complete = bool(config.get_value("profile", "mission_complete", false))
         _refresh_progress()
         if mission_complete:
