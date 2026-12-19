@@ -14,8 +14,8 @@ Engine baseline: Godot 4.4, Compatibility renderer. This is a provisional implem
 Production character/environment assets, final animation sets, full racing mode, original music/audio, polished menus, accessibility settings, Android device profiling, multiplayer services, and the remaining V1 scope.
 
 ## Controls
-- Desktop: WASD to move, Space to jump, E to sync near the Groove Beacon, right mouse button to capture the camera, Escape to release it.
-- Touch: on-screen directional controls, Jump and Sync buttons; drag the screen to rotate the camera.
+- Desktop: WASD to move, Shift for Groove Dash, Space to jump, E to sync near the Groove Beacon, right mouse button to capture the camera, Escape to release it.
+- Touch: on-screen directional controls, Dash, Jump and Sync buttons; drag the screen to rotate the camera.
 
 ## Build
 Open this folder in Godot 4.4 and run the main scene. Android export is configured by the repository workflow. A successful workflow and verified APK artifact are required before claiming a build.
