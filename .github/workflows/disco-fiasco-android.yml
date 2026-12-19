@@ -24,14 +24,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Load Godot CI Android configuration
+      - name: Configure Android export toolchain
         run: |
-          mkdir -p "$HOME/.config" "$HOME/.local/share/godot/export_templates"
-          cp -a /root/.config/godot "$HOME/.config/godot"
+          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates"
           cp -a /root/.local/share/godot/export_templates/4.4.1.stable "$HOME/.local/share/godot/export_templates/"
           test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
           test -f /root/debug.keystore
-          test -d /usr/lib/android-sdk/platform-tools
+          test -x /usr/lib/android-sdk/platform-tools/adb
+          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<'EOF'
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/debug_keystore = "/root/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          export/android/force_system_user = false
+          export/android/timestamping_authority_url = ""
+          EOF
+          echo "Godot Android settings:"
+          cat "$HOME/.config/godot/editor_settings-4.4.tres"
+          echo "SDK packages:"
+          ls -la /usr/lib/android-sdk
+          ls -la /usr/lib/android-sdk/build-tools
           java -version
 
       - name: Validate project
@@ -40,7 +57,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/DiscoFiasco.apk
+          godot --headless --verbose --path . --export-debug "Android" build/DiscoFiasco.apk
 
       - name: Verify APK output
         run: |
