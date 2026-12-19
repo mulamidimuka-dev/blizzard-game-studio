@@ -12,6 +12,8 @@ var interaction_hint: Label
 var dialogue_panel: ColorRect
 var dialogue_name: Label
 var dialogue_text: Label
+var completion_panel: ColorRect
+var completion_message: Label
 var guide_npc: Node3D
 var dialogue_open := false
 var dialogue_step := 0
@@ -266,6 +268,7 @@ func _build_hud() -> void:
     interaction_hint.add_theme_color_override("font_color", Color(1.0, 0.91, 0.67))
     hud.add_child(interaction_hint)
     _build_dialogue_panel()
+    _build_completion_panel()
 
     _add_touch_button("ACT", Vector2(0.86, 0.625), "interact", Color(0.78, 0.47, 0.2))
     _add_touch_button("SYNC", Vector2(0.86, 0.72), "pulse", Color(0.91, 0.57, 0.19))
@@ -309,6 +312,47 @@ func _build_dialogue_panel() -> void:
     hint.add_theme_font_size_override("font_size", 13)
     hint.add_theme_color_override("font_color", Color(0.37, 0.86, 0.78))
     dialogue_panel.add_child(hint)
+
+func _build_completion_panel() -> void:
+    var viewport_size := get_viewport().get_visible_rect().size
+    completion_panel = ColorRect.new()
+    completion_panel.size = Vector2(minf(520.0, viewport_size.x - 32.0), 218.0)
+    completion_panel.position = (viewport_size - completion_panel.size) * 0.5
+    completion_panel.color = Color(0.025, 0.055, 0.075, 0.97)
+    completion_panel.visible = false
+    hud.add_child(completion_panel)
+
+    var title := Label.new()
+    title.text = "KINSHASA GOLD RESTAURÉE !"
+    title.position = Vector2(16, 18)
+    title.size = Vector2(completion_panel.size.x - 32, 34)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 22)
+    title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.38))
+    completion_panel.add_child(title)
+
+    completion_message = Label.new()
+    completion_message.text = "Les trois fragments sont réunis. Le Groove Beacon a retrouvé son rythme. L'aventure continue dans le Grooveverse."
+    completion_message.position = Vector2(22, 66)
+    completion_message.size = Vector2(completion_panel.size.x - 44, 72)
+    completion_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    completion_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    completion_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    completion_message.add_theme_font_size_override("font_size", 16)
+    completion_message.add_theme_color_override("font_color", Color(0.92, 0.95, 0.94))
+    completion_panel.add_child(completion_message)
+
+    var continue_button := Button.new()
+    continue_button.text = "CONTINUER L'EXPLORATION"
+    continue_button.position = Vector2(24, 158)
+    continue_button.size = Vector2(completion_panel.size.x - 48, 42)
+    continue_button.add_theme_font_size_override("font_size", 17)
+    continue_button.pressed.connect(_continue_after_mission)
+    completion_panel.add_child(continue_button)
+
+func _continue_after_mission() -> void:
+    completion_panel.visible = false
+    _set_status("FÉLICITATIONS ! Explore librement Kinshasa Gold. Kalu a encore des histoires à raconter.")
 
 func _dialogue_lines() -> Array[String]:
     if mission_complete:
@@ -444,6 +488,7 @@ func _on_pulse_requested() -> void:
     if sync_count >= REQUIRED_SYNCS:
         mission_complete = true
         _set_status("MISSION ACCOMPLIE • Kinshasa Gold retrouve son rythme !")
+        completion_panel.visible = true
         _save_progress()
     else:
         _set_status("BON RYTHME ! Synchronisation %d/%d." % [sync_count, REQUIRED_SYNCS])
@@ -476,3 +521,5 @@ func _load_progress() -> void:
         _refresh_progress()
         if mission_complete:
             _set_status("MISSION ACCOMPLIE • Kinshasa Gold retrouve son rythme !")
+            if is_instance_valid(completion_panel):
+                completion_panel.visible = true
