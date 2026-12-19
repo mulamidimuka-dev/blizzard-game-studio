@@ -10,6 +10,10 @@ var look_sensitivity := 0.003
 var camera_pivot: Node3D
 var camera: Camera3D
 var gravity := 18.0
+var dash_cooldown := 0.0
+var dash_time := 0.0
+var dash_direction := Vector3.ZERO
+var dash_speed := 17.0
 
 func _ready() -> void:
     _build_body()
@@ -61,13 +65,25 @@ func _unhandled_input(event: InputEvent) -> void:
         camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-55), deg_to_rad(35))
 
 func _physics_process(delta: float) -> void:
+    dash_cooldown = maxf(0.0, dash_cooldown - delta)
+    dash_time = maxf(0.0, dash_time - delta)
     var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var basis := camera_pivot.global_transform.basis
     var direction := (basis.x * input_vec.x + basis.z * input_vec.y)
     direction.y = 0
     direction = direction.normalized()
-    velocity.x = move_toward(velocity.x, direction.x * move_speed, acceleration * delta)
-    velocity.z = move_toward(velocity.z, direction.z * move_speed, acceleration * delta)
+    if Input.is_action_just_pressed("groove_dash") and dash_cooldown <= 0.0:
+        dash_direction = direction if direction.length() > 0.1 else -camera_pivot.global_transform.basis.z
+        dash_direction.y = 0
+        dash_direction = dash_direction.normalized()
+        dash_time = 0.2
+        dash_cooldown = 1.35
+    if dash_time > 0.0:
+        velocity.x = dash_direction.x * dash_speed
+        velocity.z = dash_direction.z * dash_speed
+    else:
+        velocity.x = move_toward(velocity.x, direction.x * move_speed, acceleration * delta)
+        velocity.z = move_toward(velocity.z, direction.z * move_speed, acceleration * delta)
     if not is_on_floor():
         velocity.y -= gravity * delta
     elif Input.is_action_just_pressed("jump"):
