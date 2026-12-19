@@ -38,7 +38,9 @@ func _build_camera() -> void:
     add_child(camera_pivot)
     camera = Camera3D.new()
     camera.position = Vector3(0, 1.1, 5.2)
-    camera.rotation.x = deg_to_rad(-9)
+    # Godot cameras look along local -Z: positive X rotation points the lens down.
+    # The previous negative pitch aimed above the horizon and hid the whole district.
+    camera.rotation.x = deg_to_rad(16)
     camera.current = true
     camera_pivot.add_child(camera)
 

@@ -1,7 +1,6 @@
 extends Node3D
 
 const PlayerScript = preload("res://scripts/player_controller.gd")
-const AssetForge = preload("res://scripts/asset_forge.gd")
 const BEACON_POSITION := Vector3(0, 1.8, -15.0)
 const REQUIRED_SYNCS := 3
 
@@ -45,17 +44,6 @@ func _ready() -> void:
     _build_hud()
     _set_status("OBJECTIF : explore le quartier, récupère 3 fragments puis synchronise le Groove Beacon.")
     _load_progress()
-    _start_original_soundtrack()
-
-
-func _start_original_soundtrack() -> void:
-    var music := AudioStreamPlayer.new()
-    music.name = "Original Grooveverse soundtrack"
-    music.stream = AssetForge.make_music_loop()
-    music.volume_db = -15.0
-    music.bus = "Master"
-    add_child(music)
-    music.play()
 
 func _setup_input() -> void:
     var actions := {
@@ -109,7 +97,6 @@ func _build_world() -> void:
     _build_beacon()
     _build_frequency_shards()
     _build_guide_npc()
-    AssetForge.add_street_furniture(self)
 
 func _build_guide_npc() -> void:
     guide_npc = Node3D.new()
@@ -222,7 +209,6 @@ func _add_building(pos: Vector3, size: Vector3, color: Color) -> void:
     _add_box("District Architecture", pos + Vector3(0, size.y * 0.5, 0), size, color)
     for floor_index in range(1, int(size.y / 2.0)):
         _add_box("Facade Light", pos + Vector3(0, float(floor_index) * 2.0, size.z * 0.501), Vector3(size.x * 0.58, 0.18, 0.06), Color(0.96, 0.84, 0.57))
-    AssetForge.add_building_details(self, pos, size, color)
 
 func _add_palm(x: float, z: float) -> void:
     var trunk := MeshInstance3D.new()
