@@ -211,13 +211,13 @@ func _build_hud() -> void:
     hud.add_child(progress_label)
     _refresh_progress()
 
-    _add_touch_button("SYNC", Vector2(0.86, 0.76), "pulse", Color(0.91, 0.57, 0.19))
-    _add_touch_button("JUMP", Vector2(0.86, 0.87), "jump", Color(0.17, 0.61, 0.66))
-    _add_touch_button("DASH", Vector2(0.86, 0.98), "groove_dash", Color(0.62, 0.34, 0.72))
-    _add_touch_button("↑", Vector2(0.14, 0.76), "move_forward", Color(0.16, 0.43, 0.52))
-    _add_touch_button("↓", Vector2(0.14, 0.98), "move_back", Color(0.16, 0.43, 0.52))
-    _add_touch_button("←", Vector2(0.045, 0.87), "move_left", Color(0.16, 0.43, 0.52))
-    _add_touch_button("→", Vector2(0.235, 0.87), "move_right", Color(0.16, 0.43, 0.52))
+    _add_touch_button("SYNC", Vector2(0.86, 0.72), "pulse", Color(0.91, 0.57, 0.19))
+    _add_touch_button("JUMP", Vector2(0.86, 0.815), "jump", Color(0.17, 0.61, 0.66))
+    _add_touch_button("DASH", Vector2(0.86, 0.91), "groove_dash", Color(0.62, 0.34, 0.72))
+    _add_touch_button("↑", Vector2(0.145, 0.72), "move_forward", Color(0.16, 0.43, 0.52))
+    _add_touch_button("↓", Vector2(0.145, 0.91), "move_back", Color(0.16, 0.43, 0.52))
+    _add_touch_button("←", Vector2(0.09, 0.815), "move_left", Color(0.16, 0.43, 0.52))
+    _add_touch_button("→", Vector2(0.245, 0.815), "move_right", Color(0.16, 0.43, 0.52))
 
 func _add_touch_button(text_value: String, offset: Vector2, action: String, color: Color) -> void:
     var button := TouchScreenButton.new()
