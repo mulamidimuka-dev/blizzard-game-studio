@@ -230,6 +230,18 @@ func _add_touch_button(text_value: String, offset: Vector2, action: String, colo
     draw_node.size = shape.size
     draw_node.position = -shape.size * 0.5
     button.add_child(draw_node)
+    var label := Label.new()
+    label.text = text_value
+    label.position = -shape.size * 0.5
+    label.size = shape.size
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    label.add_theme_font_size_override("font_size", 22)
+    label.add_theme_color_override("font_color", Color(1, 1, 1))
+    label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+    label.add_theme_constant_override("shadow_offset_x", 1)
+    label.add_theme_constant_override("shadow_offset_y", 1)
+    button.add_child(label)
     hud.add_child(button)
 
 func _process(delta: float) -> void:
