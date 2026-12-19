@@ -8,6 +8,14 @@ var player: FrequencyRunner
 var hud: CanvasLayer
 var status_label: Label
 var progress_label: Label
+var interaction_hint: Label
+var dialogue_panel: ColorRect
+var dialogue_name: Label
+var dialogue_text: Label
+var guide_npc: Node3D
+var dialogue_open := false
+var dialogue_step := 0
+var active_interactable := ""
 var beacon_core: MeshInstance3D
 var sync_count := 0
 var collected_shards := 0
@@ -26,7 +34,7 @@ func _ready() -> void:
 func _setup_input() -> void:
     var actions := {
         "move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A,
-        "move_right": KEY_D, "jump": KEY_SPACE, "pulse": KEY_E, "groove_dash": KEY_SHIFT
+        "move_right": KEY_D, "jump": KEY_SPACE, "pulse": KEY_E, "interact": KEY_F, "groove_dash": KEY_SHIFT
     }
     for action in actions:
         if not InputMap.has_action(action):
@@ -74,6 +82,45 @@ func _build_world() -> void:
     _add_palm(11, 12)
     _build_beacon()
     _build_frequency_shards()
+    _build_guide_npc()
+
+func _build_guide_npc() -> void:
+    guide_npc = Node3D.new()
+    guide_npc.name = "KALU RHYME - Guide"
+    guide_npc.position = Vector3(-4.0, 0.0, 3.0)
+    add_child(guide_npc)
+
+    var body := MeshInstance3D.new()
+    var body_mesh := CapsuleMesh.new()
+    body_mesh.radius = 0.38
+    body_mesh.height = 1.65
+    body.mesh = body_mesh
+    body.position.y = 0.84
+    var body_mat := StandardMaterial3D.new()
+    body_mat.albedo_color = Color(0.12, 0.34, 0.42)
+    body_mat.metallic = 0.18
+    body_mat.roughness = 0.48
+    body.material_override = body_mat
+    guide_npc.add_child(body)
+
+    var head := MeshInstance3D.new()
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.25
+    head_mesh.height = 0.5
+    head.mesh = head_mesh
+    head.position.y = 1.78
+    var head_mat := StandardMaterial3D.new()
+    head_mat.albedo_color = Color(0.42, 0.24, 0.16)
+    head.material_override = head_mat
+    guide_npc.add_child(head)
+
+    var name_tag := Label3D.new()
+    name_tag.text = "KALU RHYME  •  GUIDE"
+    name_tag.position = Vector3(0, 2.35, 0)
+    name_tag.font_size = 32
+    name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    name_tag.modulate = Color(1.0, 0.83, 0.42)
+    guide_npc.add_child(name_tag)
 
 func _build_beacon() -> void:
     beacon_core = MeshInstance3D.new()
@@ -211,6 +258,16 @@ func _build_hud() -> void:
     hud.add_child(progress_label)
     _refresh_progress()
 
+    interaction_hint = Label.new()
+    interaction_hint.position = Vector2(12, get_viewport().get_visible_rect().size.y * 0.58)
+    interaction_hint.size = Vector2(get_viewport().get_visible_rect().size.x - 24.0, 30)
+    interaction_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    interaction_hint.add_theme_font_size_override("font_size", 17)
+    interaction_hint.add_theme_color_override("font_color", Color(1.0, 0.91, 0.67))
+    hud.add_child(interaction_hint)
+    _build_dialogue_panel()
+
+    _add_touch_button("TALK", Vector2(0.86, 0.625), "interact", Color(0.78, 0.47, 0.2))
     _add_touch_button("SYNC", Vector2(0.86, 0.72), "pulse", Color(0.91, 0.57, 0.19))
     _add_touch_button("JUMP", Vector2(0.86, 0.815), "jump", Color(0.17, 0.61, 0.66))
     _add_touch_button("DASH", Vector2(0.86, 0.91), "groove_dash", Color(0.62, 0.34, 0.72))
@@ -218,6 +275,72 @@ func _build_hud() -> void:
     _add_touch_button("↓", Vector2(0.145, 0.91), "move_back", Color(0.16, 0.43, 0.52))
     _add_touch_button("←", Vector2(0.09, 0.815), "move_left", Color(0.16, 0.43, 0.52))
     _add_touch_button("→", Vector2(0.245, 0.815), "move_right", Color(0.16, 0.43, 0.52))
+
+func _build_dialogue_panel() -> void:
+    var viewport_size := get_viewport().get_visible_rect().size
+    dialogue_panel = ColorRect.new()
+    dialogue_panel.position = Vector2(12, 132)
+    dialogue_panel.size = Vector2(minf(440.0, viewport_size.x - 24.0), 154)
+    dialogue_panel.color = Color(0.025, 0.055, 0.075, 0.94)
+    dialogue_panel.visible = false
+    hud.add_child(dialogue_panel)
+
+    dialogue_name = Label.new()
+    dialogue_name.position = Vector2(14, 10)
+    dialogue_name.size = Vector2(dialogue_panel.size.x - 28, 28)
+    dialogue_name.text = "KALU RHYME"
+    dialogue_name.add_theme_font_size_override("font_size", 19)
+    dialogue_name.add_theme_color_override("font_color", Color(1.0, 0.78, 0.38))
+    dialogue_panel.add_child(dialogue_name)
+
+    dialogue_text = Label.new()
+    dialogue_text.position = Vector2(14, 44)
+    dialogue_text.size = Vector2(dialogue_panel.size.x - 28, 82)
+    dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    dialogue_text.add_theme_font_size_override("font_size", 16)
+    dialogue_text.add_theme_color_override("font_color", Color(0.92, 0.95, 0.94))
+    dialogue_panel.add_child(dialogue_text)
+
+    var hint := Label.new()
+    hint.position = Vector2(14, 124)
+    hint.size = Vector2(dialogue_panel.size.x - 28, 22)
+    hint.text = "F / TALK  •  continuer"
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    hint.add_theme_font_size_override("font_size", 13)
+    hint.add_theme_color_override("font_color", Color(0.37, 0.86, 0.78))
+    dialogue_panel.add_child(hint)
+
+func _dialogue_lines() -> Array[String]:
+    if mission_complete:
+        return [
+            "Tu as rendu son rythme à Kinshasa Gold. Le quartier ne t'oubliera pas, Frequency Runner.",
+            "Garde l'oreille ouverte. Les autres fréquences appellent déjà depuis l'horizon."
+        ]
+    if collected_shards >= 3:
+        return [
+            "Parfait, tu as les trois fragments. Le Groove Beacon est juste au bout du boulevard.",
+            "Approche-toi du Beacon et utilise SYNC trois fois pour stabiliser sa fréquence."
+        ]
+    return [
+        "Bienvenue dans Kinshasa Gold ! Je suis Kalu Rhyme. Le Grand Fiasco a dispersé trois fragments dans le quartier.",
+        "Explore les rues et approche-toi des fragments turquoise pour les récupérer. Ils réagissent à ta présence.",
+        "Quand tu auras les trois fragments, rejoins le Groove Beacon au bout du boulevard. Je compte sur toi !"
+    ]
+
+func _advance_dialogue() -> void:
+    var lines := _dialogue_lines()
+    if not dialogue_open:
+        dialogue_open = true
+        dialogue_step = 0
+        dialogue_panel.visible = true
+    elif dialogue_step + 1 >= lines.size():
+        dialogue_open = false
+        dialogue_panel.visible = false
+        _set_status("KALU RHYME : « Bonne route, Frequency Runner ! »")
+        return
+    else:
+        dialogue_step += 1
+    dialogue_text.text = lines[dialogue_step]
 
 func _add_touch_button(text_value: String, offset: Vector2, action: String, color: Color) -> void:
     var button := TouchScreenButton.new()
@@ -247,6 +370,21 @@ func _add_touch_button(text_value: String, offset: Vector2, action: String, colo
     hud.add_child(button)
 
 func _process(delta: float) -> void:
+    if Input.is_action_just_pressed("interact"):
+        if dialogue_open:
+            _advance_dialogue()
+        elif active_interactable == "kalu":
+            _advance_dialogue()
+    if is_instance_valid(player) and is_instance_valid(guide_npc) and not dialogue_open:
+        var npc_distance := player.global_position.distance_to(guide_npc.global_position)
+        if npc_distance <= 3.2:
+            active_interactable = "kalu"
+            interaction_hint.text = "F  /  TALK  •  KALU RHYME"
+        else:
+            active_interactable = ""
+            interaction_hint.text = ""
+    elif dialogue_open:
+        interaction_hint.text = ""
     for index in range(shards.size() - 1, -1, -1):
         var shard := shards[index]
         if is_instance_valid(shard):
