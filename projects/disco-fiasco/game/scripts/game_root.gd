@@ -342,7 +342,7 @@ func _build_completion_panel() -> void:
     completion_panel.add_child(title)
 
     completion_message = Label.new()
-    completion_message.text = "Les trois fragments sont réunis. Le Groove Beacon a retrouvé son rythme. L'aventure continue dans le Grooveverse."
+    completion_message.text = "Les trois fragments sont réunis. Récompense : 500 Groove Credits et 250 Runner XP. Le Grooveverse t'attend !"
     completion_message.position = Vector2(22, 66)
     completion_message.size = Vector2(completion_panel.size.x - 44, 72)
     completion_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
