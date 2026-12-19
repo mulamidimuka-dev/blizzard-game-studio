@@ -89,7 +89,7 @@ class SeaRenderer(private val input:GameInput):GLSurfaceView.Renderer{
  private fun drawFish(f:Fish){
   val c=if(f.size>.8f)floatArrayOf(.94f,.55f,.24f)else floatArrayOf(.28f,.76f,.82f)
   drawSphere(f.x,f.y,f.z,f.size*.48f,f.size*.36f,f.size*.75f,c[0],c[1],c[2],1f)
-  drawFin(f.x,f.y,f.z-f.size*.65f,f.size*.32f,f.size*.5f,f.size*.25f,c[0]*.75f,c[1]*.75f,c[2]*.75f)
+  drawFin(f.x,f.y,f.z-f.size*.65f,f.size*.32f,f.size*.5f,c[0]*.75f,c[1]*.75f,c[2]*.75f)
  }
  private fun drawFin(x:Float,y:Float,z:Float,sx:Float,sz:Float,r:Float,g:Float,b:Float){drawBuffer(fin,3,transform(x,y,z,sx,.55f,sz),r,g,b,1f)}
  private fun drawSphere(x:Float,y:Float,z:Float,sx:Float,sy:Float,sz:Float,r:Float,g:Float,b:Float,a:Float){val v=sphere?:return;drawBuffer(v,sphereCount,transform(x,y,z,sx,sy,sz),r,g,b,a)}
