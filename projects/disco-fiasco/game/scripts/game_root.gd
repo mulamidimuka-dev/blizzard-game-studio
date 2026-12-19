@@ -26,7 +26,7 @@ func _ready() -> void:
 func _setup_input() -> void:
     var actions := {
         "move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A,
-        "move_right": KEY_D, "jump": KEY_SPACE, "pulse": KEY_E
+        "move_right": KEY_D, "jump": KEY_SPACE, "pulse": KEY_E, "groove_dash": KEY_SHIFT
     }
     for action in actions:
         if not InputMap.has_action(action):
@@ -213,6 +213,7 @@ func _build_hud() -> void:
 
     _add_touch_button("SYNC", Vector2(-155, -140), "pulse", Color(0.91, 0.57, 0.19))
     _add_touch_button("JUMP", Vector2(-280, -140), "jump", Color(0.17, 0.61, 0.66))
+    _add_touch_button("DASH", Vector2(-405, -140), "groove_dash", Color(0.62, 0.34, 0.72))
     _add_touch_button("↑", Vector2(110, -210), "move_forward", Color(0.16, 0.43, 0.52))
     _add_touch_button("↓", Vector2(110, -95), "move_back", Color(0.16, 0.43, 0.52))
     _add_touch_button("←", Vector2(45, -150), "move_left", Color(0.16, 0.43, 0.52))
