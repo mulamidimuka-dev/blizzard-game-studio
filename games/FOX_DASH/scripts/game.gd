@@ -61,6 +61,7 @@ var shield_charges := 0
 var current_biome := -1
 var segment_counter := 0
 var anim_clock := 0.0
+var autosave_clock := 0.0
 var touch_origin := Vector2.ZERO
 
 var canvas: CanvasLayer
@@ -91,6 +92,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if state == "running":
 		anim_clock += delta
+		autosave_clock += delta
+		if autosave_clock >= 5.0:
+			autosave_clock = 0.0
+			_save_game()
 		_animate_runner()
 		_update_camera(delta)
 		_update_pickups(delta)
@@ -98,6 +103,13 @@ func _process(delta: float) -> void:
 		_refresh_hud()
 	elif player != null and camera != null:
 		_update_camera(delta)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_game()
+		if state == "running":
+			_pause_run()
 
 
 func _physics_process(delta: float) -> void:
