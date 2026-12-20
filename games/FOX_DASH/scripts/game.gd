@@ -74,7 +74,7 @@ var score_label: Label
 var coin_label: Label
 var power_label: Label
 var biome_label: Label
-var menu_note: Label
+var menu_note := ""
 
 
 func _ready() -> void:
@@ -161,7 +161,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			touch_origin = event.position
 		else:
-			var swipe := event.position - touch_origin
+			var swipe: Vector2 = event.position - touch_origin
 			if swipe.length() > 38.0:
 				if absf(swipe.x) > absf(swipe.y):
 					_change_lane(1 if swipe.x > 0.0 else -1)
@@ -285,7 +285,7 @@ func _populate_segment(segment: Node3D) -> void:
 
 	if segment_counter % 3 == 0:
 		var power_lane := rng.randi_range(0, 2)
-		var power_kind := ["magnet", "shield", "boost"][rng.randi_range(0, 2)]
+		var power_kind: String = ["magnet", "shield", "boost"][rng.randi_range(0, 2)]
 		_spawn_pickup(segment, power_lane, -18.0, power_kind)
 
 
@@ -579,7 +579,8 @@ func _create_character_model(character_id: String) -> Node3D:
 	_add_mesh(root, muzzle, _material(Color(0.98,0.84,0.69)), Vector3(0.0,1.61,-0.42), Vector3(1.0,0.72,0.85))
 
 	for side in [-1.0,1.0]:
-		var ear := ConeMesh.new()
+		var ear := CylinderMesh.new()
+		ear.top_radius = 0.015
 		ear.bottom_radius = 0.18
 		ear.height = 0.52
 		ear.radial_segments = 7
@@ -643,7 +644,8 @@ func _create_character_model(character_id: String) -> Node3D:
 			_add_mesh(root, shoulder, _material(light,true), Vector3(side*0.48,1.40,0.0))
 	elif character_id == "moss":
 		for side in [-1.0,1.0]:
-			var horn := ConeMesh.new()
+			var horn := CylinderMesh.new()
+			horn.top_radius = 0.012
 			horn.bottom_radius = 0.13
 			horn.height = 0.62
 			_add_mesh(root, horn, _material(Color(0.43,0.31,0.16)), Vector3(side*0.32,2.28,0.0), Vector3.ONE, Vector3(0.0,0.0,side*-28.0))
@@ -659,7 +661,8 @@ func _create_character_model(character_id: String) -> Node3D:
 			_add_mesh(root, wing, _material(Color(0.47,0.10,0.08)), Vector3(side*0.60,1.25,0.18), Vector3(0.45,1.0,1.25), Vector3(0.0,0.0,side*35.0))
 	elif character_id == "nox":
 		for side in [-1.0,1.0]:
-			var horn := ConeMesh.new()
+			var horn := CylinderMesh.new()
+			horn.top_radius = 0.012
 			horn.bottom_radius = 0.11
 			horn.height = 0.48
 			_add_mesh(root, horn, _material(Color(0.08,0.07,0.16),true), Vector3(side*0.32,2.28,0.02), Vector3.ONE, Vector3(0.0,0.0,side*18.0))
