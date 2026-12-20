@@ -1,0 +1,11 @@
+Model Information:
+* title:	Gothic Architectural Structures
+* source:	https://sketchfab.com/3d-models/gothic-architectural-structures-affc5b590531447788aafc23a011154c
+* author:	Samuel Francis Johnson (Oneironauticus) (https://sketchfab.com/oneironauticus)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Gothic Architectural Structures" (https://sketchfab.com/3d-models/gothic-architectural-structures-affc5b590531447788aafc23a011154c) by Samuel Francis Johnson (Oneironauticus) (https://sketchfab.com/oneironauticus) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

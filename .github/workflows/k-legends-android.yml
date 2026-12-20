@@ -1,0 +1,105 @@
+name: K-LEGENDS Android APK (debug)
+# Builds the Godot 4.3 project in games/k-legends into a DEBUG-signed APK (debug keystore generated in CI,
+# never stored in the repo). This is NOT a signed production release.
+on:
+  push:
+    branches: ['k-legends/**']
+    paths:
+      - 'games/k-legends/**'
+      - '.github/workflows/k-legends-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GODOT_VERSION: "4.3-stable"
+  GODOT_BIN: Godot_v4.3-stable_linux.x86_64
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: games/k-legends
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-v1
+      - name: Download Godot + export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-bin ~/.local/share/godot/export_templates/4.3.stable
+          cd ~/godot-bin
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}
+          curl -fL -o godot.zip $base/${GODOT_BIN}.zip
+          curl -fL -o tpl.tpz $base/Godot_v${GODOT_VERSION}_export_templates.tpz
+          unzip -q godot.zip && chmod +x ${GODOT_BIN}
+          unzip -q tpl.tpz -d tpl
+          cp -r tpl/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+          rm -rf tpl tpl.tpz godot.zip
+      - name: Debug keystore + editor settings
+        run: |
+          mkdir -p ~/.config/godot ~/keys
+          keytool -genkeypair -v -keystore ~/keys/debug.keystore -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          cat > ~/.config/godot/editor_settings-4.3.tres <<EOT
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/keys/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          export/android/force_system_user = false
+          EOT
+      - name: Import project
+        run: ~/godot-bin/${GODOT_BIN} --headless --path . --import 2>&1 | tail -20 || true
+      - name: Headless tests (precision + 5v5 bot match)
+        run: |
+          ~/godot-bin/${GODOT_BIN} --headless --path . -s res://tests/test_combat.gd 2>&1 | tee test_combat.log
+          grep -q "TOTAL FAILS: 0" test_combat.log
+      - name: Export debug APK
+        run: |
+          mkdir -p build
+          ~/godot-bin/${GODOT_BIN} --headless --path . --export-debug "Android" build/K-Legends-debug.apk 2>&1 | tee export.log
+          test -s build/K-Legends-debug.apk
+      - name: Verify APK + checksum
+        run: |
+          APK=build/K-Legends-debug.apk
+          SIZE=$(stat -c %s $APK)
+          echo "size_bytes=$SIZE"
+          test "$SIZE" -gt 20000000
+          unzip -l $APK | grep -q "lib/arm64-v8a/libgodot_android.so"
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --verbose $APK | tee apksigner.log
+          $ANDROID_HOME/build-tools/34.0.0/aapt dump badging $APK | head -8 | tee badging.log
+          sha256sum $APK | tee build/K-Legends-debug.apk.sha256
+          cat > build/BUILD_INFO.txt <<EOT
+          K-LEGENDS: ETERNAL STAGE - DEBUG APK (not a signed production release)
+          commit: $GITHUB_SHA
+          run: $GITHUB_RUN_NUMBER
+          size_bytes: $SIZE
+          sha256: $(sha256sum $APK | cut -d' ' -f1)
+          godot: $GODOT_VERSION
+          EOT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: k-legends-debug-apk
+          path: |
+            games/k-legends/build/K-Legends-debug.apk
+            games/k-legends/build/K-Legends-debug.apk.sha256
+            games/k-legends/build/BUILD_INFO.txt
+            games/k-legends/*.log
