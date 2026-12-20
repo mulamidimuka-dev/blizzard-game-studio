@@ -87,7 +87,7 @@ jobs:
       - name: Upload APK and build evidence
         uses: actions/upload-artifact@v4
         with:
-          name: FOX-DASH-Android-debug-\${{ github.sha }}
+          name: FOX-DASH-Android-debug-${{ github.sha }}
           path: |
             games/FOX_DASH/build/FOX_DASH-Android-debug.apk
             games/FOX_DASH/build/SHA256SUMS.txt
