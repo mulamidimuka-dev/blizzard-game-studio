@@ -1,0 +1,97 @@
+name: FOX DASH Android Debug
+
+on:
+  push:
+    branches:
+      - project/fox-dash
+    paths:
+      - "games/FOX_DASH/**"
+      - ".github/workflows/fox-dash-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    name: Import, smoke test and export APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      GODOT_VERSION: "4.8"
+      PROJECT_DIR: "games/FOX_DASH"
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android build packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0" "ndk;29.0.14206865" "cmake;3.22.1"
+
+      - name: Download Godot 4.8 stable
+        run: |
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip -d godot-bin
+          sudo install "godot-bin/Godot_v4.8-stable_linux.x86_64" /usr/local/bin/godot
+          godot --version
+
+      - name: Install Android export template
+        run: |
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" -o export_templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -j -o export_templates.tpz "templates/android_debug.apk" -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+
+      - name: Configure Godot Android paths
+        run: |
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Import project and run smoke tests
+        run: |
+          set -o pipefail
+          mkdir -p "$PROJECT_DIR/build"
+          godot --headless --editor --path "$PROJECT_DIR" --import --quit 2>&1 | tee "$PROJECT_DIR/build/import.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" "$PROJECT_DIR/build/import.log"; then exit 1; fi
+          godot --headless --path "$PROJECT_DIR" --script res://tests/smoke_test.gd 2>&1 | tee "$PROJECT_DIR/build/smoke-test.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" "$PROJECT_DIR/build/smoke-test.log"; then exit 1; fi
+
+      - name: Export Android debug APK
+        run: |
+          godot --headless --path "$PROJECT_DIR" --export-debug "Android" "$GITHUB_WORKSPACE/$PROJECT_DIR/build/FOX_DASH-Android-debug.apk"
+          test -s "$PROJECT_DIR/build/FOX_DASH-Android-debug.apk"
+          file "$PROJECT_DIR/build/FOX_DASH-Android-debug.apk"
+          unzip -t "$PROJECT_DIR/build/FOX_DASH-Android-debug.apk"
+          sha256sum "$PROJECT_DIR/build/FOX_DASH-Android-debug.apk" | tee "$PROJECT_DIR/build/SHA256SUMS.txt"
+
+      - name: Upload APK and build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: FOX-DASH-Android-debug-\${{ github.sha }}
+          path: |
+            games/FOX_DASH/build/FOX_DASH-Android-debug.apk
+            games/FOX_DASH/build/SHA256SUMS.txt
+            games/FOX_DASH/build/import.log
+            games/FOX_DASH/build/smoke-test.log
+          if-no-files-found: error
+          retention-days: 14
