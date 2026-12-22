@@ -1,0 +1,16 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 openjdk-17-jdk-headless
+          unzip -o BGS-Odyssea-projet.zip
+          bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BGS-Odyssea
+          path: out/BGS-Odyssea.apk
