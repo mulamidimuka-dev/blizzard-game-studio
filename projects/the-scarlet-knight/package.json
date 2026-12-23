@@ -1,1 +1,9 @@
-{"name":"the-scarlet-knight","version":"0.1.0","private":true,"description":"THE SCARLET KNIGHT - Will Clifford action RPG vertical slice","scripts":{"build":"vite build"},"dependencies":{"@capacitor/android":"^7.4.3","@capacitor/core":"^7.4.3"},"devDependencies":{"@capacitor/cli":"^7.4.3","vite":"^6.4.1"}}
+{
+  "name":"the-scarlet-knight",
+  "version":"0.2.0",
+  "private":true,
+  "description":"THE SCARLET KNIGHT - original third-person 3D action RPG starring Will Clifford",
+  "scripts":{"dev":"vite --host 0.0.0.0","build":"vite build"},
+  "dependencies":{"@capacitor/android":"^7.4.3","@capacitor/core":"^7.4.3","three":"^0.180.0"},
+  "devDependencies":{"@capacitor/cli":"^7.4.3","vite":"^6.4.1"}
+}
