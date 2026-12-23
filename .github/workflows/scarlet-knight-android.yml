@@ -35,23 +35,14 @@ jobs:
             mkdir -p public/assets/player public/assets/enemies public/assets/boss public/assets/weapons public/assets/environment
             curl -fL --retry 3 'https://sdmntprbrazilsouth.oaiusercontent.com/files/00000000-64b4-920e-955a-39fb86f0ce8f/raw?se=2026-12-23T12%3A36%3A15Z&sp=r&sv=2026-06-06&sr=b&scid=e05223b7-1cf7-5f21-9f91-3db2da147ffa&skoid=ba7c401a-35d6-40a0-a0f3-2259cc50bbe2&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T07%3A04%3A47Z&ske=2026-12-24T07%3A04%3A47Z&sks=b&skv=2026-06-06&sig=qv8sXKSijOPU50ThAeNu/BfPHpVoIrmGtLsCjadhjQU%3D' -o public/assets/player/will-clifford-rig.glb
             curl -fL --retry 3 'https://sdmntprbrazilsouth.oaiusercontent.com/files/00000000-6928-920e-8111-55f75cdd46df/raw?se=2026-12-23T12%3A36%3A15Z&sp=r&sv=2026-06-06&sr=b&scid=1559229d-cb5a-54cc-beec-aafaac625ac2&skoid=ba7c401a-35d6-40a0-a0f3-2259cc50bbe2&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T08%3A58%3A52Z&ske=2026-12-24T08%3A58%3A52Z&sks=b&skv=2026-06-06&sig=sSyqqZuOPAEW3NnYHhDfu/SKfffEpeP99lVhlFMnrww%3D' -o public/assets/enemies/armored-skeleton-knight.glb
-            curl -fL --retry 3 'https://sdmntprbrazilsouth.oaiusercontent.com/files/00000000-0548-920e-aa46-197dc3f6a52c/raw?se=2026-12-23T12%3A36%3A15Z&sp=r&sv=2026-06-06&sr=b&scid=8ae3230b-5e33-51d4-bf36-f522380033ec&skoid=ba7c401a-35d6-40a0-a0f3-2259cc50bbe2&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T11%3A15%3A32Z&ske=2026-12-24T11%3A15%3A32Z&sks=b&skv=2026-06-06&sig=uImhhlViRdYPxDPVBCTADhglm6rEpIceNPJMDcqsx6c%3D' -o public/assets/enemies/skeleton-mage.glb
+            curl -fL --retry 3 'https://sdmntprbrazilsouth.oaiusercontent.com/files/00000000-0548-920e-aa46-197dc3f6a52c/raw?se=2026-12-23T12%3A36%3A15Z&sp=r&sv=2026-06-06&sr=b&scid=8ae3230b-5e33-51d4-bf36-f522380033ec&skoid=ba7c401a-35d6-40a0-a0f3-2259cc50bbe2&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T11%3A15%3A32Z&ske=2026-12-24T11%3A15:32Z&sks=b&skv=2026-06-06&sig=uImhhlViRdYPxDPVBCTADhglm6rEpIceNPJMDcqsx6c%3D' -o public/assets/enemies/skeleton-mage.glb
             curl -fL --retry 3 'https://sdmntprbrazilsouth.oaiusercontent.com/files/00000000-d81c-920e-9fe5-4532cd1056b4/raw?se=2026-12-23T12%3A36%3A15Z&sp=r&sv=2026-06-06&sr=b&scid=c16c7cbe-2c8e-5017-af21-f226efad899c&skoid=ba7c401a-35d6-40a0-a0f3-2259cc50bbe2&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T12%3A17%3A10Z&ske=2026-12-24T12%3A17%3A10Z&sks=b&skv=2026-06-06&sig=hyyBT/BoiyYch9afsIYR0hLqqG4veXThdsvAX7%2B3SUY%3D' -o public/assets/boss/black-dragon.glb
             curl -fL --retry 3 'https://sdmntprbrazilsouth.oaiusercontent.com/files/00000000-25cc-920e-93ce-e452885d3a3c/raw?se=2026-12-23T12%3A36%3A15Z&sp=r&sv=2026-06-06&sr=b&scid=df511cf9-79ed-532a-be85-83529ad12ca4&skoid=ba7c401a-35d6-40a0-a0f3-2259cc50bbe2&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T07%3A06%3A29Z&ske=2026-12-24T07%3A06%3A29Z&sks=b&skv=2026-06-06&sig=K1yP5uAeNbxk8kbPxtqdrDmw1D5B9fBMDVMa%2BMtrXgI%3D' -o public/assets/weapons/antique-katana.glb
             curl -fL --retry 3 'https://sdmntprbrazilsouth.oaiusercontent.com/files/00000000-c5cc-920e-8b23-7b1b398d7647/raw?se=2026-12-23T12%3A36%3A16Z&sp=r&sv=2026-06-06&sr=b&scid=fb10e7cb-900c-580d-a28c-0f628c392189&skoid=ba7c401a-35d6-40a0-a0f3-2259cc50bbe2&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-23T10%3A43%3A38Z&ske=2026-12-24T10%3A43%3A38Z&sks=b&skv=2026-06-06&sig=Yxqev4Vi5izZti5WIqE6qs3U8qO3bsjDzEm7QQryvtE%3D' -o /tmp/mini-dungeon.zip
             unzip -q /tmp/mini-dungeon.zip -d /tmp/mini-dungeon
             cp /tmp/mini-dungeon/License.txt public/assets/environment/Kenney-Mini-Dungeon-License.txt
             find '/tmp/mini-dungeon/Models/GLB format' -maxdepth 1 -name '*.glb' -exec cp {} public/assets/environment/ \;
-            cat > public/assets/ASSET-MANIFEST.txt <<'EOF'
-THE SCARLET KNIGHT — imported asset manifest
-Player rig: vd-mannequin-man.glb (embedded clips: Walk, Run, Idle, Wave)
-Enemies: armored-skeleton-knight.glb, skeleton-mage-character.glb
-Boss: black-dragon.glb
-Weapon: antique-katana.glb
-Environment: Kenney Mini Dungeon 1.4 GLB kit
-Kenney Mini Dungeon license: CC0; see Kenney-Mini-Dungeon-License.txt
-Other model licences remain subject to their original asset terms.
-EOF
+            printf '%s\n' 'THE SCARLET KNIGHT asset manifest' 'Rigged player: vd-mannequin-man.glb (Idle, Walk, Run, Wave)' 'Enemies: armored skeleton knight and skeleton mage' 'Boss: black dragon' 'Weapon: antique katana' 'Environment: Kenney Mini Dungeon 1.4, CC0 license included' 'Other model licences remain subject to their original terms.' > public/assets/ASSET-MANIFEST.txt
             rm -rf /tmp/mini-dungeon /tmp/mini-dungeon.zip
           fi
           git config user.name 'github-actions[bot]'
