@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'projects/the-scarlet-knight/**'
+      - '.github/workflows/scarlet-knight-android.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,8 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: projects/the-scarlet-knight/package-lock.json
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
