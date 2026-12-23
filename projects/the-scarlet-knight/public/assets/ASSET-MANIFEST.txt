@@ -1,0 +1,7 @@
+THE SCARLET KNIGHT asset manifest
+Rigged player: vd-mannequin-man.glb (Idle, Walk, Run, Wave)
+Enemies: armored skeleton knight and skeleton mage
+Boss: black dragon
+Weapon: antique katana
+Environment: Kenney Mini Dungeon 1.4, CC0 license included
+Other model licences remain subject to their original terms.
