@@ -15,3 +15,7 @@ Open the standalone HTML in a modern browser with network access for the pinned 
 
 ## Known limits
 Three.js modules load from jsDelivr. The GLB models are loaded via the in-game local asset picker and are not embedded in the HTML. Matchmaking, friends, cloud save and leaderboard entries are local simulations. Physical TECNO Spark 40 validation remains outstanding.
+
+
+## CI
+The dedicated workflow `.github/workflows/t3-arena-plus-ultra.yml` runs the static checks and creates a debug APK artifact on project changes.
