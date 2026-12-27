@@ -23,3 +23,5 @@ The dedicated workflow `.github/workflows/t3-arena-plus-ultra.yml` runs the stat
 Android wrapper: landscape orientation is forced by the dedicated CI workflow.
 
 CI landscape manifest patch corrected.
+
+Engine modules are exposed as SCREEN_REGISTRY, SETTINGS_CATALOG, AUDIO_ENGINE and ARENA_3D.
