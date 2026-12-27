@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../www/index.html',import.meta.url),'utf8');
+const registry=html.match(/const SCREEN_REGISTRY=\[(.*?)\]\.map\(\(x,i\)/s);
+assert.ok(registry,'SCREEN_REGISTRY missing');
+const screens=(registry[1].match(/\['[^']+','[^']+'\]/g)||[]).length;
+assert.equal(screens,30,'expected 30 screens');
+const category=html.match(/const CATEGORY_DEFS=\[(.*?)\];/s);
+assert.ok(category,'CATEGORY_DEFS missing');
+const counts=[...category[1].matchAll(/\['[^']+',\s*(\d+)\]/g)].map(m=>Number(m[1]));
+assert.equal(counts.length,14,'expected 14 categories');
+assert.equal(counts.reduce((a,b)=>a+b,0),500,'expected exactly 500 settings');
+for(const token of ['ammo:14,mag:20','function reload()','function shoot()','function castSkill(type)','function showScreen(id)','new THREE.InstancedMesh','new GLTFLoader()']) assert.ok(html.includes(token), 'missing core token: '+token);
+console.log('PASS: '+screens+' screens, '+counts.length+' categories, '+counts.reduce((a,b)=>a+b,0)+' settings and core gameplay modules.');
