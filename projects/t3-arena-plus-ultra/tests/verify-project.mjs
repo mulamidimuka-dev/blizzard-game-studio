@@ -10,5 +10,5 @@ assert.ok(category,'CATEGORY_DEFS missing');
 const counts=[...category[1].matchAll(/\['[^']+',\s*(\d+)\]/g)].map(m=>Number(m[1]));
 assert.equal(counts.length,14,'expected 14 categories');
 assert.equal(counts.reduce((a,b)=>a+b,0),500,'expected exactly 500 settings');
-for(const token of ['ammo:14,mag:20','function reload()','function shoot()','function castSkill(type)','function showScreen(id)','new THREE.InstancedMesh','new GLTFLoader()']) assert.ok(html.includes(token), 'missing core token: '+token);
+for(const token of ['ammo:14,mag:20','function reload()','function shoot()','function castSkill(type)','function showScreen(id)','new THREE.InstancedMesh','new GLTFLoader()','const ARENA_3D=','const AUDIO_ENGINE=']) assert.ok(html.includes(token), 'missing core token: '+token);
 console.log('PASS: '+screens+' screens, '+counts.length+' categories, '+counts.reduce((a,b)=>a+b,0)+' settings and core gameplay modules.');
