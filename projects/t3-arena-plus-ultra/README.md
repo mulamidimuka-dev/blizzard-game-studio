@@ -21,3 +21,5 @@ Three.js modules load from jsDelivr. The GLB models are loaded via the in-game l
 The dedicated workflow `.github/workflows/t3-arena-plus-ultra.yml` runs the static checks and creates a debug APK artifact on project changes.
 
 Android wrapper: landscape orientation is forced by the dedicated CI workflow.
+
+CI landscape manifest patch corrected.
