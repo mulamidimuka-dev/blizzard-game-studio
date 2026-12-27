@@ -40,14 +40,17 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          import re
+          import xml.etree.ElementTree as ET
           p = Path('android/app/src/main/AndroidManifest.xml')
-          s = p.read_text()
-          pattern = r'(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*)(>)'
-          s2, n = re.subn(pattern, r'\\1 android:screenOrientation="landscape"\\2', s, count=1)
-          if n != 1:
+          tree = ET.parse(p)
+          root = tree.getroot()
+          ns = '{http://schemas.android.com/apk/res/android}'
+          activity = next((a for a in root.findall('./application/activity') if a.get(ns + 'name', '').endswith('MainActivity')), None)
+          if activity is None:
               raise SystemExit('Could not locate MainActivity in generated AndroidManifest.xml')
-          p.write_text(s2)
+          activity.set(ns + 'screenOrientation', 'landscape')
+          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+          tree.write(p, encoding='utf-8', xml_declaration=True)
           PY
       - name: Sync web app
         working-directory: projects/t3-arena-plus-ultra
