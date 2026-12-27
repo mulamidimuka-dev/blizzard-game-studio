@@ -35,6 +35,20 @@ jobs:
       - name: Generate Android wrapper
         working-directory: projects/t3-arena-plus-ultra
         run: npx cap add android
+      - name: Force landscape orientation
+        working-directory: projects/t3-arena-plus-ultra
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          pattern = r'(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*)(>)'
+          s2, n = re.subn(pattern, r'\\1 android:screenOrientation="landscape"\\2', s, count=1)
+          if n != 1:
+              raise SystemExit('Could not locate MainActivity in generated AndroidManifest.xml')
+          p.write_text(s2)
+          PY
       - name: Sync web app
         working-directory: projects/t3-arena-plus-ultra
         run: npx cap sync android
