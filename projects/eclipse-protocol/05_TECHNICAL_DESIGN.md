@@ -1,196 +1,94 @@
-# 05. ECLIPSE PROTOCOL | TECHNICAL DESIGN DOCUMENT
-## Architecture, runtime, data and performance
+# ECLIPSE PROTOCOL — TECHNICAL DESIGN DOCUMENT V2.0
 
-## 1. Decision status
-The original TDD identifies TypeScript / JavaScript, HTML / CSS, WebGL2, IndexedDB, GLB / glTF and Web Audio. Babylon.js was envisaged as a candidate, not selected as final engine. LOT 001 benchmark protocol is approved, but the physical benchmark is pending. Do not declare an engine selected until the benchmark report is complete.
+## 1. Statut technique
+Le moteur n'est pas choisi. LOT 001 benchmark physique en attente. Le dossier historique mentionne TypeScript/JavaScript, HTML/CSS, WebGL2, IndexedDB, GLB/glTF, Web Audio et Babylon.js comme piste envisagée, non comme décision finale. Le TDD original et les LOTs approuvés priment pour les détails exacts jusqu'à réconciliation.
 
-## 2. Platform targets
-- Primary initial target: Android Chrome / WebGL2.
-- Primary physical test device: Tecno Spark 40, Android 15, 4 GB RAM.
-- Desktop browser support: development and comparison target.
-- WebGPU: optional enhancement only where available and validated.
-- Offline solo behavior and local save support follow original concept.
-- Wi-Fi LAN mode only if explicitly included in approved architecture / LOTs; preserve its existing requirements rather than silently adding online services.
+## 2. Architecture logique
+Modules découplés :
+- Application/Core lifecycle
+- Input abstraction
+- Pilot Controller
+- Mecha Controller
+- Pilot/Mecha State Transition
+- Camera System
+- Combat Framework
+- Ability/Resource Framework
+- Animation Event System
+- AI Framework
+- Mission/Quest System
+- World/Region Streaming
+- Hub/Hangar
+- Save/Progression
+- UI/HUD
+- Audio/VFX
+- Asset/Addressable pipeline
+- Performance/Telemetry
+- Multiplayer Services (module optionnel isolé).
 
-## 3. Proposed modular architecture
-Separate modules by domain:
-- app-shell: boot, routing, settings and lifecycle.
-- world-runtime: scenes, streaming, environment and navigation.
-- camera-runtime: third-person camera, aim, collision and camera modes.
-- character-runtime: operator rigs, animation graphs and state.
-- squad-runtime: three-operator state, switching, AI and formation.
-- combat-runtime: weapons, damage, status, targeting and combat events.
-- ability-runtime: tactical abilities and ultimate / layer systems.
-- enemy-runtime: NULLBORN behavior and encounter orchestration.
-- mission-runtime: objectives, checkpoints, extraction and results.
-- ui-runtime: screen navigation, HUD, input focus and transitions.
-- vfx-runtime: pooled effects and quality tiers.
-- audio-runtime: spatial sound, event routing and adaptive music.
-- progression-runtime: unlocks, upgrades and rewards.
-- save-runtime: schema, migrations, backup and recovery.
-- telemetry-runtime: local diagnostics and opt-in performance logs.
-- platform-runtime: touch, keyboard, gamepad and browser lifecycle.
+## 3. États de jeu
+États principaux : Boot, Title, Hub, PilotCustomization, MechaHangar, Briefing, LoadingMission, OnFoot, MechaControl, TransitionToMecha, TransitionToPilot, Pause, Results, MultiplayerLobby, MultiplayerMatch, ErrorRecovery.
 
-Use event-driven interfaces with explicit ownership. Avoid circular imports and global mutable state.
+Les transitions sont explicites, validées et testées. Un seul contrôleur principal reçoit les inputs à un instant donné. Caméra, HUD, audio listener, targeting et input context changent ensemble.
 
-## 4. Rendering and asset pipeline
-- WebGL2 baseline.
-- WebGPU path optional and feature-detected.
-- GLB / glTF for character, environment and prop delivery where suitable.
-- Texture compression and mipmaps.
-- Material variants and shared atlases.
-- Instancing for repeated props and microfauna.
-- Frustum, occlusion and distance culling.
-- LOD / impostor system.
-- Asynchronous loading and staged asset prewarm.
-- Scene streaming by mission segment.
-- No synchronous loading of large asset packs on the main thread.
-- Shader compilation warm-up for critical combat materials.
-- Fallback materials for unsupported GPU features.
+## 4. Contrôleurs
+### Pilot Controller
+Locomotion, orientation, interaction, équipement, capacités, caméra, états d'animation et restrictions de mission.
 
-## 5. Performance profiles
-Define at least four profiles: HIGH, BALANCED, PERFORMANCE and EMERGENCY.
-Each profile controls:
-- Internal render scale.
-- Frame cap.
-- Shadow quality / distance.
-- Dynamic light count.
-- Post-processing.
-- Particle budgets.
-- Texture resolution.
-- LOD distances.
-- Animation update frequency.
-- Crowd / microfauna count.
-- Audio voice count.
-- Streaming concurrency.
-- Memory ceiling.
+### Mecha Controller
+Locomotion par classe, inertie, rotation, propulsion, saut/vol si supporté, systèmes, ressources, armure, capacités, caméra et états d'animation.
 
-The profile manager should monitor frame time, memory pressure, device capability and sustained thermal behavior. Change settings gradually and avoid rapid oscillation. Never disable essential enemy telegraphs, hit feedback or objective cues.
+### Transition Manager
+Vérifie conditions, verrouille entrées transitoires, orchestre animation, transfère contextes et restaure état en cas d'échec.
 
-## 6. Input abstraction
-Provide a single action map independent of device:
-- Move.
-- Look.
-- Aim.
-- Fire.
-- Reload.
-- Interact.
-- Evade / traversal action where canon supports it.
-- Operator ability.
-- Ultimate / layer action.
-- Switch operator.
-- Open mission / pause menu.
-- Squad command / ping if included.
+## 5. Données et compatibilité
+Pilotes, méchas, modules, compétences, missions et ennemis sont définis par données versionnées. Utiliser IDs stables et références explicites. Les compatibilités pilote/mécha doivent être déclaratives. Les règles de progression ne doivent pas être codées en dur dans l'UI.
 
-Touch, keyboard and gamepad adapters map to the same actions. Support remapping where practical. Resolve pointer capture, touch cancellation, focus loss and browser pause safely.
+Schéma conceptuel :
+PilotDefinition { id, canonicalName, signatureMechaId, abilities[], cosmetics[], progressionProfile }
+MechaDefinition { id, classId, signaturePilotId?, compatiblePilotIds[], movementProfile, resources, modules[], abilities[], assetRefs }
+MissionDefinition { id, regionId, objectives[], deploymentRules, saveBoundaries, rewardTable }
+Les champs définitifs dépendent du moteur et des sources canoniques.
 
-## 7. Save data
-IndexedDB local persistence with:
-- Versioned schema.
-- Atomic write pattern.
-- Migration path.
-- Checksum / integrity metadata.
-- Last-known-good snapshot.
-- Recovery path for corrupt or interrupted writes.
-- Explicit save boundaries.
-- No secret or credential storage.
-- Local export / import only if included in approved scope.
+## 6. Combat et simulation
+Séparer états, données de tuning, effets visuels et présentation. Les valeurs d'armes/capacités sont centralisées et versionnées. Les télégraphes ennemis ont une priorité de rendu. Les effets et projectiles utilisent pooling/instancing selon moteur. Les systèmes de dégâts doivent être testables et ne pas dépendre des animations visuelles seules.
 
-Save profile, campaign state, unlocked content, operator progression, inventory, settings, mission completion and codex state. Avoid storing derived values when they can be recomputed safely.
+## 7. IA
+- IA NULLBORN : perception, navigation, états, télégraphes, combat et récupération.
+- IA boss : phases, transitions, objectifs et contraintes d'arène.
+- IA de support ORION : uniquement fonctions canoniques validées.
+- Pas d'IA d'escouade trois opérateurs comme dépendance du gameplay principal.
+Les comportements utilisent des budgets CPU et des niveaux de simulation par distance.
 
-## 8. Combat architecture
-Use deterministic gameplay events for:
-- Fire request.
-- Hit resolution.
-- Damage application.
-- Status application / removal.
-- Ability activation.
-- Cooldown start / finish.
-- Operator switch.
-- Enemy phase transition.
-- Objective progress.
-- Mission completion.
+## 8. Monde et streaming
+Régions divisées en cellules/secteurs selon le moteur. Streaming asynchrone, préchargement, budgets mémoire, gestion d'échec, retour arrière et points de sauvegarde. LOD, frustum culling, occlusion si efficace, pooling et instancing. Le hub et les missions doivent pouvoir se charger sans garder toutes les régions en mémoire.
 
-Damage pipeline order must be explicit: validation, source attribution, hit zone, resistance / mitigation, status modifiers, final damage, feedback event, persistence / telemetry. Exact formulas are sourced from approved LOTs and balancing sheets.
+## 9. Sauvegarde
+Sauvegardes versionnées : profil, campagne, pilote sélectionné, inventaire, méchas, modules, progression, codex, paramètres et checkpoints. Écritures atomiques, backup, migration, validation de checksum et récupération. Ne jamais écraser une sauvegarde valide par un fichier incomplet. Tester interruption pendant écriture, espace insuffisant et migration.
 
-## 9. AI architecture
-Squad AI:
-- Follow / hold / regroup.
-- Maintain formation.
-- Avoid player camera obstruction.
-- Respond to tactical markers.
-- Respect mission boundaries.
-- Recover from navigation failure.
-- Avoid friendly fire and collision griefing.
+## 10. Multijoueur optionnel
+Architecture séparée. Évaluer autorité serveur, simulation, synchronisation, prédiction/interpolation, réplication, matchmaking, lobby, reconnexion, validation des récompenses, anti-triche, modération, télémétrie et coûts. Aucun mode réseau ne doit être promis tant que le prototype réseau et son coût ne sont pas validés. Campagne solo autonome.
 
-Enemy AI:
-- Perception.
-- Investigation.
-- Threat selection.
-- Telegraph.
-- Attack.
-- Recovery.
-- Reposition.
-- Phase logic.
-- Encounter director constraints.
+## 11. Performance
+Appareil de référence : Tecno Spark 40, Android 15, 4 GB RAM, écran 720x1600 selon contexte utilisateur. Les chiffres historiques de benchmark ne sont pas une validation du nouveau jeu.
 
-AI update rates should be distance- and importance-based. Use deterministic state transitions for reproducible tests.
+Budgets à mesurer : CPU, GPU, mémoire, chargement, taille build, frame-time, thermals, batterie si disponible, crash/hang, shader compile et stabilité. Profils Low/Balanced/High/Ultra, résolution dynamique si supportée, LOD, culling, compression textures, streaming et fallback VFX.
 
-## 10. UI implementation
-- Data-driven screen definitions.
-- Reusable component library.
-- Central theme tokens.
-- Input focus manager.
-- Navigation stack.
-- Modal / overlay manager.
-- Accessibility settings.
-- Responsive breakpoints.
-- Localization keys, never hardcoded user-facing text in logic.
-- Reduced-motion switch.
-- UI event sounds routed through audio manager.
+## 12. Sécurité et robustesse
+Validation de données, sauvegarde résistante à la corruption, gestion des erreurs, pas de secrets dans Git, dépendances épinglées, vérification de provenance. En ligne : serveur autoritaire pour progression compétitive et résultats.
 
-## 11. Security and privacy
-- No hardcoded secrets.
-- No external analytics by default.
-- Validate imported save data.
-- Sanitize user-generated text if any.
-- Avoid unnecessary network permissions.
-- Provide transparent offline / online state.
-- Do not transmit gameplay or personal data without explicit product scope and disclosure.
+## 13. Benchmark LOT 001
+Comparer uniquement selon protocole source et scène équivalente. Exiger builds réels, répétitions, session thermique, mesures reproductibles et rapport. Si l'environnement CI ne permet pas le test sur appareil, publier harness et procédure, statut PHYSICAL TEST PENDING. Ne pas substituer un benchmark navigateur simulé à un test physique.
 
-## 12. Testing architecture
-- Unit tests for damage, cooldown, save schema, mission state and input mapping.
-- Integration tests for squad switching, ability activation, objective state and save/load.
-- Browser smoke tests for boot, menu navigation, mission start and pause.
-- Performance tests with fixed scenes and repeatable workload.
-- Device tests on real Android hardware.
-- Visual regression for critical UI screens.
-- Accessibility checks for contrast, focus and touch target size.
+## 14. CI/CD
+- versionner sources et documentation ;
+- gros binaires via LFS ou stockage externe adapté ;
+- dépendances et SDK épinglés ;
+- lint, tests, validation données et build checks ;
+- export Android uniquement après choix moteur/toolchain ;
+- upload artefacts uniquement après succès ;
+- SHA-256 et taille enregistrés ;
+- logs conservés ;
+- aucune revendication de test matériel à partir d'un build cloud.
 
-## 13. Engine benchmark gate
-Compare Unity, Unreal and Godot only as prescribed by LOT 001, using the same controlled test scene and equivalent feature workload. Required evidence includes real Android builds, device measurements, three repeated runs and a thermal session. Record:
-- Build size.
-- Cold / warm load.
-- Average, median and 1% low frame rate.
-- Frame-time distribution.
-- Peak and sustained memory.
-- Thermal behavior.
-- Battery / power proxy if available.
-- Crash / hang rate.
-- Shader compile behavior.
-- Asset pipeline productivity.
-- UI responsiveness.
-- VFX / animation scalability.
-- Offline packaging and save behavior.
-
-No engine is selected until the measured report is reviewed against the approved decision criteria. A simulated browser benchmark is not a substitute for a physical Android benchmark.
-
-## 14. Technical acceptance
-- Stable boot and scene lifecycle.
-- No unhandled errors in critical flows.
-- No corrupted save after interruption tests.
-- No persistent resource leaks across mission reloads.
-- No input deadlocks after focus loss.
-- All quality tiers preserve gameplay-critical cues.
-- Asset provenance and dependency versions recorded.
-- Engine selection evidence attached to LOT 001 result.
+## 15. Critères techniques d'acceptation
+Boot stable, contrôleurs sans conflit, transitions réversibles, sauvegarde récupérable, scènes déchargées proprement, aucun input deadlock, HUD correct, budgets documentés, erreurs gérées, tests automatisés, provenance asset et versions dépendances traçables.
