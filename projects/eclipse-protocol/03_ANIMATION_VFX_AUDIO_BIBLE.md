@@ -1,197 +1,106 @@
-# 03. ECLIPSE PROTOCOL | ANIMATION, VFX & AUDIO BIBLE
-## PLUS ULTRA+ Motion and spectacle specification
+# ECLIPSE PROTOCOL — ANIMATION, VFX & AUDIO BIBLE V2.0
+## Identité cinématique du pilote et de son mécha
 
-## 1. Global motion philosophy
-Motion must communicate weight, intention, state and impact. Every animation must have a gameplay purpose, a readable start and end, interruption rules and a performance budget. Do not use animation as decoration when it delays input or hides a threat telegraph.
+## 1. Principes
+L'animation, les effets et le son sont des systèmes gameplay, pas une couche décorative. Chaque état doit être lisible, synchronisé et scalable. Les signaux de danger et les informations de combat ont priorité sur le spectacle. Les animations doivent avoir des transitions, interruptions et fallbacks.
 
-## 2. Character animation system
-### 2.1 Locomotion set
-For every humanoid operator, create:
-- Idle A / Idle B / alert idle.
-- Start walk, walk loop, stop walk.
-- Start jog, jog loop, stop jog.
-- Sprint start, sprint loop, sprint stop.
-- Directional starts and stops.
-- 8-way or 4-way directional locomotion as engine and rig permit.
-- Pivot left / right.
-- Turn-in-place.
-- Crouch enter / loop / exit if canon.
-- Jump start / apex / fall / land if canon.
-- Evade / dash start / travel / recovery if canon.
-- Slope adaptation and foot placement.
-- Stair / step handling.
-- Weapon-ready and weapon-lowered locomotion.
-- Hit-react locomotion recovery.
+## 2. Animation des pilotes
+Catalogue minimal :
+- idle variations, breathing, gaze, posture shifts ;
+- walk, jog, sprint, stop, turn, start/stop transitions ;
+- jump/land si prévu ;
+- aim, fire, reload, equipment swap selon arsenal ;
+- dodge/evade ;
+- ability start/loop/end ;
+- hit reaction, stagger, recovery ;
+- interact, terminal, door, pickup ;
+- cockpit approach, entry, seat, exit ;
+- cinematic gestures et expressions faciales.
 
-### 2.2 Combat animation
-- Aim enter / idle / exit.
-- Fire loop per weapon family.
-- Single-shot anticipation and recovery.
-- Recoil variation by weapon class.
-- Reload start / action / insert / chamber / finish, with interruption and partial reload rules.
-- Weapon equip / holster / swap.
-- Melee / close-range actions only where supported.
-- Tactical ability anticipation, execution and recovery.
-- Ultimate anticipation, active phase and end.
-- Stagger, knockback, guard break and recovery.
-- Interaction start / loop / complete / cancel.
-- Revive / assist only if supported by canon.
-- Victory / defeat / extraction reactions.
+Pour chaque clip : ID, durée, rig, root-motion policy, blend-in/out, interruption priority, event markers, sockets, LOD, mobile fallback, source asset et statut d'approbation.
 
-### 2.3 Facial and body performance
-- Neutral, focused, alert, pain, effort, relief, anger, fear, confidence and fatigue expressions.
-- Eye saccades, blink timing, gaze target and focus shift.
-- Jaw and lip-sync visemes.
-- Breathing and subtle posture shift.
-- Hand / finger animation for weapon handling and interaction.
-- Cloth, hair, straps, pouches and accessory secondary motion.
-- Character-specific idle behavior without exaggerated loops.
-- Facial animation must remain readable at dialogue camera distance and budgeted at gameplay distance.
+## 3. Animation des méchas
+Catalogue :
+- idle mechanical loop ;
+- startup / shutdown ;
+- walk cycle par masse/classe ;
+- run/heavy movement si autorisé ;
+- acceleration, deceleration, pivot, turn-in-place ;
+- jump, takeoff, hover, boost, landing selon le modèle ;
+- arme/outil deploy and retract ;
+- attack wind-up, action, recovery ;
+- ability activation/loop/end ;
+- impact reactions par zones ;
+- damaged locomotion ;
+- cockpit open/close et pilot entry/exit ;
+- disable/destruction states selon mission.
 
-### 2.4 Animation graph requirements
-Each clip / state includes:
-- Stable animation ID.
-- Character / skeleton compatibility.
-- Duration and sample rate.
-- Root motion policy.
-- Additive / full-body classification.
-- Blend-in and blend-out.
-- Interrupt priority.
-- Gameplay event markers.
-- Foot IK / hand IK requirements.
-- Weapon socket and prop attachment data.
-- LOD variant.
-- Mobile compression profile.
-- QA scene and expected state transitions.
+Les méchas doivent avoir une masse perceptible : anticipation, transfert de poids, compression des articulations, inertie et contact au sol. Les classes ne partagent pas une animation générique recolorée.
 
-## 3. Camera and cinematic motion
-- Gameplay camera: stable third-person follow with configurable shoulder offset and sensitivity.
-- Camera collision: prevent clipping through walls and character meshes.
-- Camera recovery: smooth return after obstruction.
-- Aim camera: controlled zoom / shoulder shift, never sudden unexplained jumps.
-- Ability camera: short framing assist only when it does not remove player control unexpectedly.
-- Boss camera: prioritize readable attack tells and player location.
-- Dialogue camera: deliberate shot-reverse-shot or single-character framing, not random cuts.
-- Cinematics: establish, reveal, reaction, action, transition. Every cinematic has a skip path and resume-safe state.
-- Screen shake must be bounded, optional and reduced by accessibility settings.
+## 4. Système de transition
+Le passage pilote↔mécha est une transaction d'état :
+1. vérifier conditions de mission et zone ;
+2. verrouiller brièvement les entrées incompatibles ;
+3. lancer animation/événement de déploiement ;
+4. transférer caméra, contrôleur, HUD, audio listener et ciblage ;
+5. confirmer l'état final ;
+6. en cas d'échec, restaurer l'état précédent sans softlock.
 
-## 4. VFX system
-Every VFX asset must have:
-- Unique ID and owning system.
-- Trigger condition.
-- Duration.
-- Spawn budget.
-- Particle count by quality tier.
-- Material / shader.
-- Transparency and overdraw budget.
-- Light contribution.
-- Audio event link.
-- Gameplay readability note.
-- Low-quality fallback.
-- Disable / reduced-motion behavior.
-- Pooling and cleanup behavior.
+Prévoir versions cinématiques, rapides et interrompues. Tests de spam input, perte de focus, collision, pause et chargement.
 
-### 4.1 Core VFX families
-- Muzzle flash per weapon class.
-- Projectile trail / tracer.
-- Bullet impact by material.
-- Armor hit / shield hit if supported.
-- Surface decal and impact dust.
-- Ricochet / sparks.
-- Smoke, debris and dust.
-- Ability cast and travel.
-- Energy beam / arc.
-- Shockwave / radial pulse.
-- Explosion and pressure wave.
-- Anomaly distortion.
-- NULLBORN material reaction.
-- Environmental particles.
-- Weather particles.
-- UI-linked combat confirmation.
-- Boss phase transition.
-- Extraction / mission completion.
-- Healing / support / buff / debuff feedback if supported by mechanics.
+## 5. VFX
+Familles :
+- anomaly residue et distorsion ;
+- cockpit/servo activation ;
+- thruster exhaust ;
+- landing dust et debris ;
+- weapon muzzle/projectile/impact fictifs ;
+- shield/energy response ;
+- ability cast ;
+- overdrive ;
+- damage sparks, smoke et surface changes ;
+- boss telegraphs ;
+- environment particles ;
+- UI confirmation, warning et critical state.
 
-### 4.2 Eclipse signature effect
-Working signature motif: a split circular horizon with a narrow dark core and a controlled spectral rim. On major anomaly events:
-1. Local lights attenuate briefly.
-2. A thin eclipse boundary appears.
-3. Space distortion travels outward with a bounded radius.
-4. Dust / particles react to the pulse.
-5. Audio shifts from high-frequency tension to a short low-frequency impact.
-6. The environment returns to baseline with residual motes.
-This effect must not obscure the player, enemy telegraphs or objective markers. It must have a low-effects version.
+Règles :
+- pooling et budgets par classe ;
+- LOD et distance culling ;
+- éviter l'écran saturé ;
+- préserver les télégraphes ;
+- reduced-effects mode ;
+- pas de flash agressif obligatoire ;
+- séparer effets purement cosmétiques et signaux gameplay.
 
-### 4.3 NULL anomaly effects
-- Refraction / displacement localized to anomaly volumes.
-- Surface shimmer with temporal stability.
-- Floating particulate matter with directional flow.
-- Light absorption or emission controlled by zone art direction.
-- Spatial audio occlusion / filtering.
-- Local gravity or debris response only where supported by gameplay.
-- Avoid full-screen permanent chromatic aberration, heavy noise or random camera distortion.
+## 6. Audio
+### Pilotes
+Pas, textile, équipements, voix, respirations et interactions selon contexte.
 
-### 4.4 Destruction and physical response
-- Material-specific break states.
-- Debris size tiers.
-- Collision proxy and lifetime.
-- Dust burst and settling.
-- Persistent damage only where memory budget permits.
-- Reuse pooled debris and decal atlases.
-- Destruction must not create unfair collision blockers.
-- Critical navigation geometry remains intact unless a mission explicitly changes it.
+### Méchas
+Servos, actuateurs, articulations, masse, propulsion, cockpit, armement fictionnel, énergie, refroidissement et dégâts. Chaque classe doit avoir une signature sonore distincte.
 
-## 5. Microfauna and cybernetic insect life
-Microfauna are environmental storytelling assets:
-- Scale classes: tiny floor crawler, small scavenger, clustered worker, rare observer.
-- Surface: ceramic-black shell, worn metallic joints, subtle bioluminescent seams or anomaly residue.
-- Motion: six-leg gait or other approved body plan; body bob kept minimal; antenna / sensor movement; short stop-and-inspect behavior.
-- Behavior: follow cracks, inspect fragments, gather around heat / energy traces, scatter from heavy footsteps or sudden light, disappear into environmental gaps.
-- Spawn: deterministic clusters near authored anchor points.
-- Avoid blocking the player, objective interactions or navigation.
-- Rendering: GPU instancing, low-poly silhouette at distance, animated material / impostor beyond near range.
-- AI: finite state machine or simple steering, not full navigation mesh per insect.
-- Counts must be budgeted by platform and zone.
-- Never simulate large swarms as thousands of independent high-cost agents.
+### Monde
+Ambiances régionales, vent, météo, installations, anomalies, créatures et réverbération spatiale.
 
-## 6. Audio direction
-- Original score, no copied melodies or soundalikes.
-- Music layers adapt to exploration, alert, combat, boss, extraction and narrative reveal.
-- Weapon sounds must distinguish fire, reload, mechanical handling, impact material and distance.
-- Enemy sounds must communicate location and threat state.
-- UI sounds are short, restrained and non-fatiguing.
-- Spatial audio uses occlusion, distance attenuation and priority mixing.
-- Dialogue ducking and subtitle timing must be consistent.
-- Provide independent volume controls for master, music, SFX, dialogue and UI.
-- No mandatory loud auto-play on menu entry.
+### UI
+Navigation, sélection, confirmation, alerte, erreur, progression et transitions. Pas de sons répétitifs agressifs.
 
-## 7. Animation and VFX performance tiers
-**High:** full secondary motion, high particle counts, dynamic lights where supported, high-resolution trails and selected post effects.
+### Musique
+Thèmes de campagne, exploration régionale, combat à pied, combat mécha, boss et transitions. Adaptive music par événements avec mixage qui préserve dialogues et télégraphes audio.
 
-**Balanced:** reduced particles, fewer dynamic lights, shorter decals, simpler secondary motion, reduced post-processing.
+## 7. Synchronisation
+Les animations utilisent des event markers pour sons, VFX, hitboxes fictives, caméra et changements d'état. Les événements critiques doivent être déterministes autant que possible. Les effets réseau doivent tolérer latence et perte de paquets sans désynchroniser les états de jeu.
 
-**Performance:** low overdraw, pooled particles, no nonessential screen distortion, simplified shadows, lower update frequency for distant actors.
+## 8. Caméra
+- caméra pilote troisième personne ;
+- caméra mécha avec recul et échelle adaptés ;
+- paramètres de sensibilité, inversion et shake ;
+- collision camera et obstruction recovery ;
+- transitions pilot/mecha sans saut de position ;
+- boss framing qui ne cache pas télégraphes ;
+- option réduction du mouvement.
 
-**Emergency fallback:** critical combat cues remain visible; decorative VFX disabled; HUD and telegraphs preserved.
+## 9. Budget et QA
+Pour chaque animation/VFX/audio : coût CPU/GPU/mémoire, nombre d'instances, distance d'activation, LOD, pooling, mix priority, fallback mobile et test associé. Vérifier foot planting, glissement, clips, socket alignment, timing audio, VFX cleanup, interruptions, transitions et lisibilité à faible qualité.
 
-## 8. VFX readability rules
-- Enemy attack telegraphs have a distinct shape and timing.
-- Player damage feedback differs from enemy damage feedback.
-- Critical objectives cannot be hidden by explosions.
-- Colorblind-safe cues combine color, shape and animation.
-- Effects do not obscure reticles or weak points.
-- Boss phase changes have a clear visual and audio confirmation.
-- Reduced-effects mode preserves gameplay information.
-
-## 9. Audio/VFX synchronization
-All major actions use shared event IDs so animation, particles, audio, camera and HUD trigger from the same gameplay event. Avoid independent timers that drift. Use event queues and deterministic event payloads.
-
-## 10. Acceptance criteria
-- No animation state locks player input unintentionally.
-- Reloads and weapon swaps cannot desynchronize ammo state.
-- VFX pools clean up after scene transitions.
-- No runaway particle accumulation.
-- Audio events do not duplicate after repeated triggers.
-- Boss telegraphs remain readable at all supported quality levels.
-- Mobile performance tier preserves essential cues.
-- All major animations and VFX have documented ownership and provenance.
+Aucun asset n'est FINAL sans source, provenance/licence, aperçu, import test et approbation.
