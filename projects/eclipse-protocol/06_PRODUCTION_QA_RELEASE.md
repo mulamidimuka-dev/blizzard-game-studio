@@ -1,196 +1,75 @@
-# 06. ECLIPSE PROTOCOL | PRODUCTION, QA & RELEASE PLAN
+# ECLIPSE PROTOCOL — PRODUCTION, QA & RELEASE V2.0
 
-## 1. Project governance
-Status vocabulary:
-- CONCEPT: idea only.
-- DOCUMENTED: written specification exists.
-- APPROVED / LOCKED: explicitly approved by user.
-- IMPLEMENTED: code or asset exists in the repository.
-- BUILD SUCCEEDED: named CI build completed successfully.
-- TESTED: named test actually ran and passed.
-- VALIDATED: release checks passed; distinguish cloud validation from user-device validation.
-- DELIVERED: exact artifact verified and linked.
+## 1. Gouvernance et statuts
+CONCEPT · DOCUMENTED · APPROVED/LOCKED · IMPLEMENTED · BUILD SUCCEEDED · TESTED · VALIDATED · DELIVERED · SUPERSEDED.
 
-Never collapse these states.
+Un statut ne s'infère jamais d'un document. Chaque changement de statut cite une preuve, un commit, un artefact ou un rapport.
 
-## 2. Existing approval baseline
-- Concept Master, GDD V1.0, TDD V1.0 and Production Blueprint V1.0 were approved / locked in prior project work.
-- Phase 04 LOT 002 architecture is approved.
-- Phase 04 LOTs 003–015 are approved as specifications.
-- Phase 04 LOT 001 benchmark protocol is approved, but the physical benchmark is still pending.
-- Engine remains unselected.
-- These approvals do not prove implementation or build success.
+## 2. Décisions confirmées
+- expérience HYBRID : campagne solo complète + multijoueur facultatif ;
+- attribution des méchas HYBRID : signature par pilote + autres modèles déblocables ;
+- boucle centrale pilote + mécha.
+Ces décisions sont les instructions de révision. Le présent dossier complet reste en attente d'approbation formelle.
 
-The complete original LOT text must be imported from the original approved source before implementation work changes any detailed mechanic. This dossier is an additive production expansion, not a replacement for the source LOTs.
+## 3. Historique et compatibilité
+Phase 04 : LOT 002 architecture historiquement approuvée ; LOTs 003–015 spécifications approuvées ; LOT 001 protocole benchmark approuvé, benchmark physique en attente, moteur non sélectionné. La direction nouvelle impacte LOTs 002, 005–009, 011–015 et nécessite une revue des dépendances des LOTs 001–004. Ne pas prétendre que les anciennes versions ont été automatiquement réapprouvées.
 
-## 3. Production workstreams
-A. Canon and design reconciliation.  
-B. Engine benchmark and technical foundation.  
-C. Character modeling / rigging / animation.  
-D. Environment art and world assembly.  
-E. Combat, squad and enemy systems.  
-F. Mission and narrative implementation.  
-G. UI / UX and HUD.  
-H. VFX, audio and cinematic direction.  
-I. Save / progression / accessibility.  
-J. Performance, QA and release.
+## 4. Workstreams
+A. Canon/source reconciliation.  
+B. Pilot and mecha design.  
+C. Combat and AI.  
+D. Campaign, missions and narrative.  
+E. Hangar, garage and progression.  
+F. UX/UI, HUD and accessibility.  
+G. Character/mecha/environment art.  
+H. Animation, VFX and audio.  
+I. Engine benchmark and technical foundation.  
+J. Save, performance and QA.  
+K. Optional multiplayer.
 
-## 4. Milestone gates
-### Gate 0: Source recovery
-- Retrieve original Concept Master, GDD, TDD, Production Blueprint and all LOTs.
-- Reconcile names, systems, character details and exact acceptance criteria.
-- Produce a conflict / missing-data register.
-- No rewriting of locked decisions.
+## 5. Milestones
+### G0 — Source reconciliation
+Récupérer les sources canoniques et LOTs. Produire une matrice KEEP / ADAPT / SUPERSEDE / OPEN. Aucun lore ou détail personnage inventé.
 
-### Gate 1: Benchmark
-- Execute LOT 001 physical benchmark.
-- Build equivalent scenes on candidate engines.
-- Run required repeats and thermal session on the target device.
-- Publish measurements, logs and recommendation.
-- Select engine only after evidence.
+### G1 — Benchmark
+Exécuter LOT 001 sur appareils réels et comparer candidats avec workload équivalent. Moteur sélectionné uniquement après rapport approuvé.
 
-### Gate 2: Foundation
-- Establish project repository structure.
-- Pin engine / SDK / build dependencies.
-- Create input, save, UI, asset and performance foundations.
-- Configure CI checks.
-- Build boot-to-hub and hub-to-mission shell.
+### G2 — Foundation
+Dépôt, structure, dépendances, CI, input abstraction, save schema, asset pipeline, profiling et scènes de test.
 
-### Gate 3: Vertical slice
-- One representative zone.
-- One playable operator with final-quality rig and animation set.
-- Three-operator squad behavior where the LOT requires it.
-- A representative weapon set.
-- At least three enemy archetypes and one major mech / boss encounter if required by LOT 002.
-- Combat, abilities, VFX, audio, mission objective, save / reload and HUD.
-- Real Android build and device performance report.
+### G3 — Pilot-Mecha Vertical Slice
+Un pilote canonique, son mécha signature, déplacement à pied, combat représentatif, déploiement, pilotage, retour, une mission et une zone, HUDs, audio/VFX de base, sauvegarde et rapport de performance.
 
-### Gate 4: Content production
-- Expand operator roster and enemy families.
-- Produce zones and missions.
-- Complete narrative and cinematics.
-- Expand weapons, abilities, progression and codex.
-- Maintain asset manifests and QA gates.
+### G4 — Campaign Expansion
+Hub, régions, missions, ennemis, boss, personnages, méchas, progression et contenu narratif.
 
-### Gate 5: Optimization and release
-- Performance and memory profiling.
-- Device compatibility.
-- Save migration and recovery.
-- Accessibility review.
-- Release packaging.
-- SHA-256 verification.
-- Known limitations and delivery notes.
+### G5 — Optional Multiplayer Prototype
+Seulement après stabilité du cœur solo. Démontrer une boucle réseau testable, serveur, matchmaking, synchronisation et coûts.
 
-## 5. Asset production workflow
-1. Canon / source verification.
-2. Concept brief and silhouette sheet.
-3. Front / side / back turnaround.
-4. Material and color callouts.
-5. High-poly sculpt / model.
-6. Retopology and UV.
-7. Texture / PBR.
-8. Rig and skin.
-9. Animation and facial setup.
-10. LOD and collision.
-11. Engine import and shader validation.
-12. In-scene lighting review.
-13. Performance profiling.
-14. Provenance and approval record.
+### G6 — Optimization and Release
+QA, compatibilité, sauvegarde/migration, accessibilité, packaging, artefact, version, logs, SHA-256 et notes de version.
 
-No asset is marked final without source file, preview, import test and license record.
+## 6. Asset workflow
+Canon check → brief → concept/silhouette → turnaround → model → retopology/UV → PBR → rig → animation → LOD/collision → import → lighting review → profiling → provenance/licence → approval.
 
-## 6. QA plan
-### Functional
-- Boot / continue / new operation.
-- Hub navigation.
-- Operator selection and squad composition.
-- Loadout and equipment.
-- Mission briefing / start / objective progression / extraction.
-- Combat, weapon handling, abilities and switching.
-- Enemy states and boss phases.
-- Rewards and progression.
-- Save / load / recovery.
-- Settings and accessibility.
+## 7. QA
+### Gameplay
+Pilote, mécha, transition dans les deux sens, caméra, contrôles, capacités, ressources, mission, objectifs, boss, résultats.
 
-### Animation / VFX
-- State transition coverage.
-- Root motion and foot placement.
-- Weapon socket alignment.
-- Reload event synchronization.
-- Ability timing.
-- VFX cleanup and pooling.
-- No telegraph occlusion.
-- Reduced-effects fallback.
+### UX
+Tous boutons, navigation, focus, touch, safe areas, états loading/error/locked, HUDs, accessibilité.
 
-### UI
-- No dead controls.
-- Correct back stack.
-- Focus and touch handling.
-- Screen safe areas.
-- Contrast and text scale.
-- Responsive behavior.
-- Loading / empty / error states.
+### Art/animation
+Rig, clipping, foot planting, articulation, cockpit scale, sockets, LOD, matériaux, import et animation events.
 
-### Performance
-- Fixed benchmark scene.
-- Repeatable camera path.
-- Frame-time capture.
-- Memory high-water mark.
-- Load / unload cycle.
-- Thermal session.
-- Quality profile fallback.
-- Real device and browser environment clearly labelled.
+### Technique
+Save/load, interruption, memory leak, scene unload, input focus, streaming, performance et thermal.
 
-### Release integrity
-- Build log.
-- Artifact path and size.
-- Version.
-- SHA-256.
-- Dependency versions.
-- Known issues.
-- Installation / launch instructions.
+### Réseau
+Connexion, latence, déconnexion, reconnexion, autorité serveur, validation récompenses et tests de charge, uniquement si mode réseau implémenté.
 
-## 7. GitHub workflow requirements
-- Keep source, project docs and asset manifests in version control.
-- Store large binary art assets through an appropriate LFS / external asset strategy; do not commit secrets.
-- CI must run lint / type checks, unit tests and project validation.
-- Android export workflow must pin the selected engine and SDK versions.
-- Upload APK only after successful export and integrity checks.
-- A commit is not proof of successful build.
-- Do not claim a physical device test from a CI build.
+## 8. GitHub Actions
+Workflows distincts : validation docs/données, lint/tests, build de prototype, export plateforme. Le workflow doit échouer proprement en cas de moteur/SDK absent. Pas de faux APK, artefact factice ou build déclaré réussi sur la seule base d'un commit.
 
-## 8. Risks and controls
-- Engine selection risk: block final engine-dependent implementation until LOT 001 evidence.
-- Scope risk: vertical slice before full content multiplication.
-- Art production risk: lock a consistent asset pipeline and naming scheme.
-- Mobile performance risk: enforce budgets from the first scene.
-- UI scope risk: screen inventory and reusable components.
-- Lore drift risk: source precedence and decision log.
-- Licensing risk: provenance for every external asset.
-- AI-generated asset inconsistency: use approved character sheets, model sheets and reference control.
-
-## 9. Decision log template
-For every new decision:
-- ID.
-- Date.
-- Decision statement.
-- Reason.
-- Source / discussion.
-- Impacted documents / assets.
-- Approval status.
-- Supersedes.
-- Owner.
-- Verification evidence.
-
-## 10. Definition of done
-A release candidate is complete only when:
-- Approved scope is implemented.
-- No critical placeholder art remains.
-- Required assets are present and licensed.
-- Main gameplay loop is functional.
-- Save / load works.
-- QA suite passes.
-- Android build succeeds.
-- Artifact is verified and checksum recorded.
-- Device validation status is stated honestly.
-- Remaining limitations are documented.
+## 9. Definition of Done
+Fonctionnalité conforme au scope approuvé, intégrée, testée, erreurs gérées, accessibilité vérifiée, performance mesurée, assets licenciés, sauvegarde correcte et preuve conservée. Release candidate : build réel, logs, artefact vérifié, version, taille, SHA-256, limitations et statut de validation appareil.
