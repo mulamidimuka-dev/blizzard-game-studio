@@ -1,32 +1,37 @@
 # ECLIPSE PROTOCOL
-## Master Production Dossier V2.0 · Blizzard Game Studio
+## BGS Master Production Dossier · PLUS ULTRA · V1–V4
 
-**Direction confirmée :** HYBRID experience (campagne solo complète + multijoueur facultatif) ; HYBRID mecha assignment (mécha signature par pilote + accès à d'autres modèles).  
-**Core loop :** pilote à pied ↔ déploiement ↔ pilotage du mécha ↔ retour au pilote.  
-**Statut :** documentation révisée ; approbation globale du dossier et révisions des LOTs à confirmer.  
-**Moteur :** non sélectionné ; LOT 001 benchmark physique toujours requis.
+**Décisions produit :** expérience HYBRID (campagne solo complète + multijoueur facultatif) ; méchas HYBRID (signature par pilote + autres modèles déblocables).  
+**Boucle :** pilote à pied ↔ déploiement ↔ pilotage du mécha ↔ retour au pilote.  
+**Production :** quatre versions cumulatives. V2 est la première base jouable obligatoire.  
+**Moteur :** Godot 4 et Babylon.js restent candidats jusqu'au benchmark LOT 001.  
+**Premier duo de développement :** PILOT-01 VANGUARD + MECHA-01 AEGIS, noms provisoires de production et non canon historique.
 
-## Navigation
-- [01 Master GDD V2.0](01_MASTER_GDD.md)
-- [02 UX/UI Interface Bible V2.0](02_UX_UI_INTERFACE_BIBLE.md)
-- [03 Animation, VFX & Audio Bible V2.0](03_ANIMATION_VFX_AUDIO_BIBLE.md)
-- [04 Art, Characters & World Bible V2.0](04_ART_CHARACTERS_WORLD_BIBLE.md)
-- [05 Technical Design V2.0](05_TECHNICAL_DESIGN.md)
-- [06 Production, QA & Release V2.0](06_PRODUCTION_QA_RELEASE.md)
-- [07 Master Claude Production Prompt](07_CLAUDE_PRODUCTION_PROMPT.md)
-- [08 Art & Assets Prompt](08_PROMPT_ART_ASSETS.md)
-- [09 Engineering & Build Prompt](09_PROMPT_ENGINEERING_BUILD.md)
+## Dossier complet
+- [01 Master GDD](01_MASTER_GDD.md)
+- [02 UX/UI Interface Bible](02_UX_UI_INTERFACE_BIBLE.md)
+- [03 Animation, VFX & Audio Bible](03_ANIMATION_VFX_AUDIO_BIBLE.md)
+- [04 Art, Characters & World Bible](04_ART_CHARACTERS_WORLD_BIBLE.md)
+- [05 Technical Design](05_TECHNICAL_DESIGN.md)
+- [06 Production, QA & Release](06_PRODUCTION_QA_RELEASE.md)
+- [07 SINGLE MASTER PRODUCTION PROMPT — V1 to V4](07_CLAUDE_PRODUCTION_PROMPT.md)
+- [08 Art & Assets Prompt — legacy supporting prompt](08_PROMPT_ART_ASSETS.md)
+- [09 Engineering & Build Prompt — legacy supporting prompt](09_PROMPT_ENGINEERING_BUILD.md)
+- [10 LOT 001–015 Reconstructed Register](10_LOT_001_015_RECONSTRUCTION.md)
+- [11 LOT 001 Engine Benchmark Protocol](11_ENGINE_BENCHMARK_PROTOCOL.md)
+- [12 Four-Version Roadmap](12_FOUR_VERSION_ROADMAP.md)
 
-## Canon et continuité
-Le projet se déroule en 2189 après l'événement ECLIPSE. Les NULLBORN, HELIOS DIRECTIVE, l'unité ECLIPSE, ORION et les régions NEW EDEN, WHITE VEIL, ABYSS-9, RED FRONTIER, HELIOS ARC et NULL SECTOR sont conservés comme éléments de continuité à vérifier contre les sources canoniques.
+## Important provenance
+LOT 001–015 original files were not located in the current audit. File 10 is an explicit reconstructed working baseline, not recovered originals. Historical approvals are not silently transferred to revised scopes. LOT 001 physical benchmark is still pending. No engine is selected.
 
-Les noms connus à réconcilier sont XERØN VANTIS, DOMINIC-D, VORTAIEL, HENDRICKSEN VLAD, GATLING, GREY, BLIZZ, GLORIOL et VEIL NOCHTAR. Cette liste ne signifie pas que tous sont des pilotes jouables.
+## Canon
+2189, ECLIPSE, NULLBORN, HELIOS DIRECTIVE, ECLIPSE unit, ORION, NEW EDEN, WHITE VEIL, ABYSS-9, RED FRONTIER, HELIOS ARC and NULL SECTOR remain continuity anchors. Known character names are preserved pending source reconciliation; do not invent their canonical roles.
 
-## Révision majeure
-L'ancienne boucle reposant sur une escouade obligatoire de trois opérateurs est remplacée pour la boucle centrale. Le joueur contrôle un pilote et son mécha. Les personnages et systèmes compatibles sont conservés/adaptés ; les éléments incompatibles sont marqués SUPERSEDED après réconciliation. Les LOTs historiques approuvés ne sont pas automatiquement réapprouvés dans leur nouvelle version.
+## Four versions
+- **V1 FOUNDATION:** architecture, benchmark harness, schemas, starter pilot/mecha and test arena.
+- **V2 PLAYABLE BASE:** playable mission loop pilot → mecha → pilot, enemy, objective, results and save/load.
+- **V3 VERTICAL SLICE:** polished chapter, hub/hangar, boss, progression, cinematic and final assets.
+- **V4 EXPANDED RELEASE CANDIDATE:** expanded solo content, optimization, QA and verified release package.
 
-## Approbations historiques
-LOT 002 architecture et LOTs 003–015 étaient approuvés dans leurs versions antérieures ; LOT 001 protocole benchmark approuvé, benchmark physique en attente et aucun moteur sélectionné. Les LOTs affectés par la nouvelle direction doivent être révisés et soumis à validation.
-
-## Règles de vérité
-DOCUMENTED ne signifie pas IMPLEMENTED. Un commit n'est pas un build. Un build cloud n'est pas une validation sur appareil. Aucun asset, test, benchmark ou APK ne doit être déclaré livré sans preuve vérifiable.
+## Truth and evidence
+DOCUMENTED ≠ IMPLEMENTED. Commit ≠ build. Cloud build ≠ physical device validation. Never invent tests, assets, benchmarks, APKs, checksums or validation.
