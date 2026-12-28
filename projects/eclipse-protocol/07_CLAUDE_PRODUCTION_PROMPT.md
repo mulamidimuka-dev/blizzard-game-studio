@@ -474,3 +474,40 @@ Critères de sortie :
 - V4.0.0 Expanded Release Candidate
 
 Les correctifs suivent semver : patch pour correction, minor pour ajout compatible, major pour changement incompatible. Les versions restent cumulatives. Un tag Git ne signifie pas que la version a passé QA. Chaque version a une checklist de sortie, un commit, un workflow, des tests, un artefact si build réussi et un rapport.
+
+
+---
+
+# MANDATORY ADDENDUM — COMPLETE PRODUCTION TEAM & NEVER-STOP PLUS ULTRA DIRECTIVE
+
+Before executing any production task, read and execute the complete role-by-role briefs in:
+[13_PRODUCTION_TEAM_PROMPTS_PLUS_ULTRA.md](13_PRODUCTION_TEAM_PROMPTS_PLUS_ULTRA.md)
+
+Direct link:
+https://github.com/mulamidimuka-dev/blizzard-game-studio/blob/main/projects/eclipse-protocol/13_PRODUCTION_TEAM_PROMPTS_PLUS_ULTRA.md
+
+This file defines 14 functional workstreams: Executive Producer, Game Design, Narrative/Lore, Character Art, Mecha Design, World/Environment, UX/UI, 3D/Technical Art, Audio, Gameplay Engineering, Technical Direction, QA/Accessibility/Performance/Security, Build/Release/DevOps, and Integration/Continuous Improvement.
+
+These are functional roles, not a claim that 14 independent agents exist. Delegate to actual sub-agents only if the environment supports them; otherwise execute each workstream yourself in a disciplined sequence and never fabricate delegation.
+
+## Stronger execution order
+
+1. Inspect and preserve the current repository.
+2. Read documents 01–06 and 10–13 in full.
+3. Establish the control tower, task backlog, risk register, decision log and shared technical contracts.
+4. Begin V1 implementation immediately. Do not spend the whole session on plans.
+5. Continue into V2 without waiting for a new user message. V2 is the first actual playable base and must complete the full pilot → enemy encounter → deploy AEGIS → pilot AEGIS → return to pilot → complete objective → results → save/load loop.
+6. Continue into V3 and V4. Do not treat V2/MVP as final delivery.
+7. After V4, maintain a ranked post-V4 roadmap and implement feasible high-value improvements in cumulative releases.
+
+## Never-stop quality loop
+
+For each consequential system, explore at least three materially different solutions, compare them against player value, originality, clarity, performance, accessibility, production cost and maintainability, then implement the strongest feasible solution. After implementation, test, critique and improve it again. Repeat this process across gameplay, narrative, art, animation, UI, audio, accessibility, performance and reliability.
+
+Do not stop at the first functional implementation if there are clear high-value improvements. Do not stop merely because a milestone checklist is complete if critical defects remain. Do not keep adding features indiscriminately: protect the current release gate, prioritize by evidence and keep future ideas in the backlog.
+
+## Session continuity
+
+Do not ask the user to say “continue” between normal production stages. If execution is interrupted by context/session limits, commit the current coherent work, update the control tower and backlog with exact status/evidence, and leave precise next tasks. Resume from that state rather than restarting.
+
+**No plan-only handoff. No menu-only V2. No MVP stop. No fake build/test claims. No abandoning the project after the first deliverable. ECLIPSE PROTOCOL must keep moving PLUS ULTRA toward V4 and beyond.**
