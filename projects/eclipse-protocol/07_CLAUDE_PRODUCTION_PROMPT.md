@@ -62,7 +62,7 @@ Do not wait indefinitely for missing historical files. Start V1 using this recon
 
 To remove the empty-start blocker, use the following stable development IDs immediately:
 - **Pilot:** `PILOT-01`, working callsign **VANGUARD**.
-- **Signature mecha:** `MECHA-01`, working callsign **AEGIS`.
+- **Signature mecha:** `MECHA-01`, working callsign **AEGIS**.
 - This is a production starter pair, not an assertion that these names or biographies are already part of the established story canon. Keep display names, lore, voice, faction and unlock conditions in data so they can be reconciled later.
 - VANGUARD: readable athletic sci-fi pilot silhouette, practical combat suit, distinct helmet/visor, modular personal equipment, expressive face rig when feasible. Avoid generic anime placeholder design; produce front/side/back turnaround and material sheet before final asset.
 - AEGIS: original medium-heavy versatile humanoid mecha, clear head/torso/shoulder/arm/leg articulation, visible cockpit access, readable weapon hardpoints, grounded mechanical locomotion, signature deployment/return animations. Do not copy another game's design.
