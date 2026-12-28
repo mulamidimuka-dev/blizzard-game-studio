@@ -20,12 +20,16 @@
 - [10 LOT 001–015 Reconstructed Register](10_LOT_001_015_RECONSTRUCTION.md)
 - [11 LOT 001 Engine Benchmark Protocol](11_ENGINE_BENCHMARK_PROTOCOL.md)
 - [12 Four-Version Roadmap](12_FOUR_VERSION_ROADMAP.md)
+- [13 Complete Production Team Prompts — PLUS ULTRA (14 workstreams)](13_PRODUCTION_TEAM_PROMPTS_PLUS_ULTRA.md)
 
 ## Important provenance
 LOT 001–015 original files were not located in the current audit. File 10 is an explicit reconstructed working baseline, not recovered originals. Historical approvals are not silently transferred to revised scopes. LOT 001 physical benchmark is still pending. No engine is selected.
 
 ## Canon
 2189, ECLIPSE, NULLBORN, HELIOS DIRECTIVE, ECLIPSE unit, ORION, NEW EDEN, WHITE VEIL, ABYSS-9, RED FRONTIER, HELIOS ARC and NULL SECTOR remain continuity anchors. Known character names are preserved pending source reconciliation; do not invent their canonical roles.
+
+## Production command
+The single master prompt [07_CLAUDE_PRODUCTION_PROMPT.md](07_CLAUDE_PRODUCTION_PROMPT.md) now mandates the complete role-by-role production briefs in file 13, continuous V1 → V2 → V3 → V4 execution, and a post-V4 improvement loop. Claude must not stop at an MVP or plan-only handoff.
 
 ## Four versions
 - **V1 FOUNDATION:** architecture, benchmark harness, schemas, starter pilot/mecha and test arena.
