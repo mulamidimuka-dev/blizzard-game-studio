@@ -23,8 +23,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check-source:
+    runs-on: ubuntu-latest
+    outputs:
+      source_exists: ${{ steps.detect.outputs.source_exists }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: detect
+        name: Detect imported runtime source
+        shell: bash
+        run: |
+          if test -f projects/ultra-planet-explorer/source/package.json; then
+            echo "source_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "source_exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Runtime source is not imported yet; Android build is intentionally gated."
+          fi
+
   build-debug-apk:
-    if: ${{ hashFiles('projects/ultra-planet-explorer/source/package.json') != '' }}
+    needs: check-source
+    if: ${{ needs.check-source.outputs.source_exists == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
