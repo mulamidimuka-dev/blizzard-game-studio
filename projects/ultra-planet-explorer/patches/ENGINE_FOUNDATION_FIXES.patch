@@ -1,0 +1,126 @@
+--- a/src/game/engine.ts
++++ b/src/game/engine.ts
+@@ -406,7 +406,8 @@
+   }
+ 
+   private buildSkyCosmos(): void {
+-    this.planetSkyGroup.clear();
++    // Remove old sky meshes and release their GPU resources before rebuilding.
++    this.clearGroup(this.planetSkyGroup);
+     // Iconic ringed gas giant echoing the user's No Man's Sky reference
+     const giant = new THREE.Mesh(
+       new THREE.SphereGeometry(42, 28, 20),
+@@ -446,29 +447,63 @@
+   }
+ 
+   private clearGroup(g: THREE.Group): void {
+-    while (g.children.length > 0) {
+-      const child = g.children.pop()!;
++    const geometries = new Set<THREE.BufferGeometry>();
++    const materials = new Set<THREE.Material>();
++    for (const child of [...g.children]) {
+       child.traverse((obj) => {
+-        if ((obj as THREE.Mesh).isMesh) {
+-          const m = obj as THREE.Mesh;
+-          if (m.geometry && m.geometry !== this.particleMesh?.geometry) {
+-            m.geometry.dispose();
+-          }
++        if (!(obj as THREE.Mesh).isMesh) return;
++        const mesh = obj as THREE.Mesh;
++        if (mesh.geometry && mesh.geometry !== this.particleMesh?.geometry) {
++          geometries.add(mesh.geometry);
+         }
++        const meshMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
++        for (const material of meshMaterials) materials.add(material);
+       });
++      g.remove(child);
+     }
++    geometries.forEach((geometry) => geometry.dispose());
++    materials.forEach((material) => material.dispose());
++  }
++
++  private replaceTextureReferences(
++    previous: ProceduralTexturePack,
++    next: ProceduralTexturePack
++  ): void {
++    const slots = [
++      'map', 'bumpMap', 'roughnessMap', 'normalMap', 'aoMap', 'alphaMap',
++      'emissiveMap', 'metalnessMap', 'displacementMap', 'lightMap',
++    ] as const;
++    this.scene.traverse((obj) => {
++      if (!(obj as THREE.Mesh).isMesh) return;
++      const mesh = obj as THREE.Mesh;
++      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
++      for (const material of materials) {
++        const mutable = material as THREE.Material & Record<string, unknown>;
++        for (const slot of slots) {
++          const oldTexture = previous[slot as keyof ProceduralTexturePack];
++          const newTexture = next[slot as keyof ProceduralTexturePack];
++          if (oldTexture && mutable[slot] === oldTexture) {
++            mutable[slot] = newTexture;
++            material.needsUpdate = true;
++          }
++        }
++      }
++    });
+   }
+ 
+   public rebuildBiomeWorld(biomeId: BiomeId): void {
+     this.biomeId = biomeId;
+     const def = BIOMES[biomeId];
+ 
+-    // Swap procedural ground textures cleanly
+-    this.textures.dispose();
+-    this.textures = createProceduralTextures(
++    // Replace shared texture references before disposing the previous pack.
++    const previousTextures = this.textures;
++    const nextTextures = createProceduralTextures(
+       biomeId,
+       this.renderer.capabilities.getMaxAnisotropy()
+     );
++    this.textures = nextTextures;
++    this.replaceTextureReferences(previousTextures, nextTextures);
++    previousTextures.dispose();
+     this.buildSkyCosmos();
+ 
+     this.scene.background = new THREE.Color(def.skyColor);
+@@ -657,10 +692,10 @@
+     // Reposition player safely at open spawn clearing
+     this.px = 0;
+     this.pz = 18;
+-    this.py = getTerrainHeightAt(this.px, this.pz, biomeId, this.originKmX, this.originKmZ);
+-    this.pvy = 0;
+     this.originKmX = def.spawnKmX;
+     this.originKmZ = def.spawnKmZ;
++    this.py = getTerrainHeightAt(this.px, this.pz, biomeId, this.originKmX, this.originKmZ);
++    this.pvy = 0;
+ 
+     // Advance exploration quests
+     const qRes = advanceQuestsByEvent(this.quests, 'visit', 1, biomeId);
+@@ -1864,7 +1899,26 @@
+     window.removeEventListener('pointermove', this.onPointerMove);
+     window.removeEventListener('pointerup', this.onPointerUp);
+     this.resizeObserver.disconnect();
++
++    const geometries = new Set<THREE.BufferGeometry>();
++    const materials = new Set<THREE.Material>();
++    this.scene.traverse((obj) => {
++      if (!(obj as THREE.Mesh).isMesh) return;
++      const mesh = obj as THREE.Mesh;
++      if (mesh.geometry && mesh.geometry !== this.particleMesh?.geometry) {
++        geometries.add(mesh.geometry);
++      }
++      const meshMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
++      for (const material of meshMaterials) materials.add(material);
++    });
++    geometries.forEach((geometry) => geometry.dispose());
++    materials.forEach((material) => material.dispose());
++    this.particles.length = 0;
++    this.enemies.length = 0;
++    this.shadowClones.length = 0;
++    this.shockwaves.length = 0;
+     this.textures.dispose();
++    this.renderer.renderLists.dispose();
+     this.renderer.dispose();
+   }
+ }
