@@ -1,4 +1,4 @@
-name: Ultra Planet Explorer CI
+name: Ultra Planet Explorer Android CI
 
 on:
   push:
@@ -19,11 +19,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: upe-ci-${{ github.ref }}
+  group: upe-android-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  validate:
+  build-debug-apk:
+    if: ${{ hashFiles('projects/ultra-planet-explorer/source/package.json') != '' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,17 +32,49 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Node
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify source manifest exists
-        run: test -f package.json
-      - name: Install dependencies
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install project dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Install Capacitor Android toolchain
+        run: npm install --no-save --no-audit --no-fund @capacitor/cli @capacitor/core @capacitor/android
+
       - name: TypeScript validation
         run: npm run lint
-      - name: Unit tests
+
+      - name: Core tests
         run: npx tsx --test src/game/core.test.ts
-      - name: Production web build
+
+      - name: Build web runtime
         run: npm run build
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Android project
+        run: npx cap sync android
+
+      - name: Assemble debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultra-planet-explorer-debug-apk
+          path: projects/ultra-planet-explorer/source/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
