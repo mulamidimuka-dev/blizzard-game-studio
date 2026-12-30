@@ -1,0 +1,49 @@
+name: Ultra Planet Explorer CI
+
+on:
+  push:
+    branches:
+      - production/ultra-planet-explorer-v1
+    paths:
+      - "projects/ultra-planet-explorer/**"
+      - ".github/workflows/ultra-planet-explorer-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "projects/ultra-planet-explorer/**"
+      - ".github/workflows/ultra-planet-explorer-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upe-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/ultra-planet-explorer/source
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projects/ultra-planet-explorer/source/package-lock.json
+      - name: Verify source manifest exists
+        run: test -f package.json
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript validation
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Production web build
+        run: npm run build
