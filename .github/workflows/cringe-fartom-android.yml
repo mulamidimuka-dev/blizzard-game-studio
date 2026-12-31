@@ -35,6 +35,10 @@ jobs:
           unzip -q cringe-fartom-build-ready.zip -d .
           test -d cringe-fartom-build
 
+      - name: Align esbuild with Vite 8
+        working-directory: cringe-fartom-build
+        run: npm pkg set 'devDependencies.esbuild=^0.28.0'
+
       - name: Install web dependencies
         working-directory: cringe-fartom-build
         run: npm install --no-audit --no-fund
