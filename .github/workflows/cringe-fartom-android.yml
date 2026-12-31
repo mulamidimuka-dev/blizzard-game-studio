@@ -1,0 +1,69 @@
+name: CRINGE FARTOM - Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'cringe-fartom-build-ready.zip'
+      - '.github/workflows/cringe-fartom-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract project archive
+        run: |
+          test -f cringe-fartom-build-ready.zip
+          unzip -q cringe-fartom-build-ready.zip -d .
+          test -d cringe-fartom-build
+
+      - name: Install web dependencies
+        working-directory: cringe-fartom-build
+        run: npm install --no-audit --no-fund
+
+      - name: Install Capacitor Android tooling
+        working-directory: cringe-fartom-build
+        run: npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Build web application
+        working-directory: cringe-fartom-build
+        run: npm run build
+
+      - name: Prepare Android project
+        working-directory: cringe-fartom-build
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: cringe-fartom-build/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK
+        run: test -f cringe-fartom-build/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRINGE-FARTOM-APK
+          path: cringe-fartom-build/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
