@@ -64,3 +64,23 @@ body:
     attributes:
       label: Explicit exclusions
       description: What must not be changed, removed, merged, released, or deployed?
+  - type: textarea
+    id: reference_pack
+    attributes:
+      label: Reference pack and image boards
+      description: List each image/video/model/document URL or repository path. For image boards, identify panel numbers. Classify each source as USER_ORIGINAL, USER_OWNED_ASSET, LICENSED_ASSET, PUBLIC_DOMAIN_OR_CC, THIRD_PARTY_REFERENCE, or UNKNOWN_RIGHTS. Do not assume upload grants reuse rights.
+  - type: textarea
+    id: fidelity
+    attributes:
+      label: Fidelity and improvement instructions
+      description: State what must remain faithful, what may be improved, and what must be redesigned as original BGS material. For third-party commercial references, request high-level inspiration only, not exact copying of protected expression.
+  - type: textarea
+    id: production_depth
+    attributes:
+      label: Production depth and vertical slice
+      description: Define core loop, systems, characters, environments, UI, multiplayer, progression, target quality, and the smallest playable vertical slice.
+  - type: textarea
+    id: asset_requirements
+    attributes:
+      label: Asset requirements
+      description: List expected characters, rigs, animations, environments, props, materials, VFX, UI, audio and source formats.
