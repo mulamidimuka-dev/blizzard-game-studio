@@ -43,3 +43,13 @@ These statuses are separate gates. Approval is not implementation; implementatio
 - The Claude workflow is not operational until its required authentication is configured.
 - GitHub Actions does not automatically wake ChatGPT after another agent finishes.
 - No build, APK, or test is implied by the existence of these templates.
+
+
+## Reference-driven game production
+For games based on image boards or visual references, follow:
+- [Reference-to-Game Production System](REFERENCE_TO_GAME_PRODUCTION_SYSTEM.md)
+- [Reference Manifest](reference/REFERENCE_MANIFEST.md)
+- [Asset Production Pipeline](BGS_ASSET_PRODUCTION_PIPELINE.md)
+- [BGS Game Foundation Catalogue](BGS_GAME_FOUNDATION_CATALOGUE.md)
+
+Every reference must be classified, mapped to requirements, and made accessible to the implementation agent. Original/cleared references can be followed closely; third-party commercial references are inspiration for original expression, not cloning targets.
