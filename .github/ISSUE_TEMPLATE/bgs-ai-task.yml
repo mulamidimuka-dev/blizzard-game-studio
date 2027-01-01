@@ -1,0 +1,68 @@
+name: BGS AI implementation task
+description: Prepare a clear, reviewable task for an implementation agent
+title: "[BGS TASK] "
+labels: ["ai-task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        <!-- BGS-AI-TASK -->
+        Complete the fields below. Do not include passwords, API keys, private tokens, or copyrighted game dumps.
+  - type: input
+    id: project
+    attributes:
+      label: Project and target repository
+      description: Name the BGS project and confirm this is the correct repository.
+      placeholder: Project name
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: What must be implemented or fixed?
+      placeholder: Describe the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable conditions that define completion.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: current_state
+    attributes:
+      label: Current state and files to inspect
+      description: Mention existing features, paths, branches, or commits that matter.
+  - type: textarea
+    id: assets
+    attributes:
+      label: Assets and their locations
+      description: Give repository paths or authorized shared locations. Never paste credentials.
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target platform
+      options:
+        - Android
+        - Web
+        - Windows/Linux desktop
+        - Cross-platform
+        - Documentation / tooling
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Required verification
+      description: Specify tests, build commands, output files, and evidence expected.
+  - type: textarea
+    id: exclusions
+    attributes:
+      label: Explicit exclusions
+      description: What must not be changed, removed, merged, released, or deployed?
