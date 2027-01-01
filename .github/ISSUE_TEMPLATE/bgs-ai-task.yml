@@ -1,10 +1,12 @@
 name: BGS implementation task
 description: Prepare a clear, reviewable task for an implementation agent
 title: "[BGS TASK] "
+labels: ["ai-task"]
 body:
   - type: markdown
     attributes:
       value: |
+        <!-- BGS-AI-TASK -->
         Complete the fields below. Do not include passwords, API keys, private tokens, or copyrighted game dumps.
   - type: input
     id: project
